@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Hafızlık Yapıyorum</title>
+<meta name="theme-color" content="#031412">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hafızlık">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#031412;--bg-mid:#0b4a43;--bg-outer:#010807;--panel:#0a2a26;--panel-soft:rgba(10,42,38,0.78);
+    --gold:#e3b24e;--gold-soft:#f0cf87;--ink:#eef4f1;--ink-dim:#a9c4bd;
+    --line:rgba(227,178,78,0.28);--green:#3fb88f;--red:#ff5555;
+    --page-bg:rgba(3,20,18,0.92);--modal-bg:rgba(5,25,22,0.98);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;font-family:'Segoe UI',sans-serif;width:100vw;display:flex;justify-content:center;align-items:center;background:#000;overflow:hidden;}
+  .app-container{
+    width:100%;height:100vh;height:100dvh;max-width:420px;position:relative;
+    background:radial-gradient(ellipse 90% 60% at 50% 0%, rgba(227,178,78,0.1), transparent 60%),radial-gradient(circle at 50% 30%, var(--bg-mid) 0%, var(--bg-deep) 62%, var(--bg-outer) 100%);
+    box-shadow:0 0 60px rgba(0,0,0,0.9);overflow:hidden;display:flex;flex-direction:column;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+    transition:background 0.3s ease;
+  }
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:12px;z-index:1;opacity:0;transition:opacity .25s ease;overflow-y:auto;}
+  .screen.active{display:flex;z-index:10;opacity:1;}
+
+  /* MENÜ */
+  .header-area{display:flex;flex-direction:column;align-items:center;margin-top:1.5vh;margin-bottom:1.5vh;}
+  .logo-wrapper{width:66px;height:66px;margin-bottom:6px;animation:logoGlow 3s ease-in-out infinite alternate;}
+  @keyframes logoGlow{0%{filter:drop-shadow(0 0 6px rgba(227,178,78,0.3));}100%{filter:drop-shadow(0 0 15px rgba(227,178,78,0.6));}}
+  .app-logo-svg{width:100%;height:100%;}
+  .kicker{font-family:'Cinzel',serif;font-size:8px;letter-spacing:3px;color:var(--gold-soft);margin-bottom:2px;}
+  .main-title{color:var(--ink);font-family:'Cinzel',serif;font-size:17px;font-weight:700;letter-spacing:1px;}
+  .title-rule{display:flex;align-items:center;gap:6px;margin-top:5px;}
+  .title-rule .line{width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .title-rule .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);}
+
+  .home-top-row{width:100%;max-width:330px;display:flex;align-items:stretch;gap:7px;margin-bottom:4px;flex-shrink:0;}
+  .home-top-row .exam-top-bar{flex:1;min-width:0;margin-bottom:0;max-width:none;}
+  .home-settings-btn{
+    width:40px;flex-shrink:0;border-radius:12px;background:linear-gradient(135deg,rgba(227,178,78,0.18),var(--panel-soft));
+    border:1px solid rgba(227,178,78,0.42);color:var(--gold-soft);display:flex;align-items:center;justify-content:center;
+    font-size:17px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.35);
+  }
+  .home-settings-btn:active{transform:scale(0.95);}
+  .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+  .theme-card{
+    display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:11px;
+    background:rgba(255,255,255,0.04);border:1px solid var(--line);cursor:pointer;
+  }
+  .theme-card.active{border-color:var(--gold);background:rgba(227,178,78,0.18);box-shadow:0 0 10px rgba(227,178,78,0.2);}
+  .theme-swatch{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,0.4);flex-shrink:0;}
+  .theme-name{font-size:10.5px;font-weight:bold;color:var(--ink);line-height:1.2;}
+  .app-container.light-theme .menu-card{background:linear-gradient(160deg,rgba(255,255,255,0.92),rgba(235,226,210,0.88));}
+  .app-container.light-theme .voice-banner-title{color:#1c2520;}
+  .app-container.light-theme .settings-modal,.app-container.light-theme .page-pop{background:rgba(250,246,238,0.98);color:#1e2421;}
+  .app-container.light-theme .exam-top-timer{background:rgba(0,0,0,0.08);color:#1e2421;}
+    .exam-top-bar{
+    width:100%;max-width:330px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:linear-gradient(135deg,rgba(227,178,78,0.16),rgba(10,42,38,0.92));
+    border:1px solid rgba(227,178,78,0.42);border-radius:12px;padding:6px 10px;margin-bottom:4px;cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,0.35);flex-shrink:0;
+  }
+  .exam-top-bar:active{transform:scale(0.985);}
+  .exam-top-left{display:flex;flex-direction:column;min-width:0;}
+  .exam-top-title{font-size:9.5px;font-weight:bold;color:var(--gold-soft);display:flex;align-items:center;gap:5px;white-space:nowrap;}
+  .exam-tag{font-size:7.5px;padding:1px 5px;border-radius:6px;background:rgba(63,184,143,0.22);color:var(--green);border:1px solid rgba(63,184,143,0.45);font-weight:bold;}
+  .exam-tag.est{background:rgba(227,178,78,0.18);color:var(--gold-soft);border-color:rgba(227,178,78,0.45);}
+  .exam-top-sub{font-size:8px;color:var(--ink-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .exam-top-timer{font-family:monospace;font-variant-numeric:tabular-nums;font-size:11px;font-weight:bold;color:#fff;background:rgba(0,0,0,0.42);border:1px solid rgba(227,178,78,0.32);border-radius:8px;padding:4px 7px;white-space:nowrap;flex-shrink:0;}
+  .grid-container{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:330px;}
+  .menu-card{
+    aspect-ratio:1/1;background:linear-gradient(160deg,rgba(255,255,255,0.06),rgba(10,42,38,0.55));
+    border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:8px;color:var(--ink);cursor:pointer;position:relative;overflow:hidden;
+  }
+  .menu-card:active{transform:scale(0.96);border-color:var(--gold);}
+  .icon-quran-calligraphy{font-family:'Amiri',serif;font-size:24px;font-weight:bold;color:var(--gold-soft);margin-bottom:4px;}
+  .card-icon-svg{width:26px;height:26px;fill:none;stroke:var(--gold-soft);stroke-width:1.5;margin-bottom:4px;}
+  .card-title{font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--ink);letter-spacing:0.8px;}
+  .card-sub{font-family:'Cinzel',serif;font-size:6.5px;color:var(--ink-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;}
+
+  /* 🎯 SAĞLAMLAŞTIRMA BANNER KARTI */
+  .voice-banner-btn{
+    width:100%;max-width:330px;background:linear-gradient(135deg,rgba(63,184,143,0.22),rgba(10,42,38,0.95));
+    border:1px solid var(--green);border-radius:14px;padding:10px 14px;margin-top:10px;
+    display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  }
+  .voice-banner-btn:active{transform:scale(0.98);border-color:var(--gold);}
+  .voice-banner-left{display:flex;align-items:center;gap:10px;}
+  .voice-banner-title{font-family:'Cinzel',serif;font-size:11px;font-weight:bold;color:#fff;}
+  .voice-banner-sub{font-size:8px;color:var(--gold-soft);margin-top:2px;}
+
+  .suggest-banner-btn{
+    width:100%;max-width:330px;background:linear-gradient(135deg,rgba(227,178,78,0.16),rgba(10,42,38,0.92));
+    border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin-top:8px;
+    display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  }
+  .suggest-banner-btn:active{transform:scale(0.98);border-color:var(--gold);}
+  .suggest-textarea{
+    width:100%;min-height:96px;padding:10px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(0,0,0,0.35);color:var(--ink);font-family:inherit;font-size:12.5px;
+    resize:vertical;outline:none;line-height:1.45;
+  }
+  .suggest-textarea:focus,.suggest-input:focus{border-color:var(--gold);}
+  .suggest-input{
+    width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(0,0,0,0.35);color:var(--ink);font-size:12px;outline:none;
+  }
+  .suggest-status{font-size:11px;text-align:center;min-height:16px;color:var(--green);}
+    .hadith-banner{
+    width:100%;max-width:330px;background:linear-gradient(135deg,rgba(227,178,78,0.12),rgba(10,42,38,0.85));
+    border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:8px;text-align:center;
+  }
+  .hadith-title{font-size:9px;font-weight:bold;color:var(--gold);letter-spacing:1px;}
+  .hadith-text{font-size:10.5px;color:var(--ink);font-family:'Amiri',serif;line-height:1.4;margin:2px 0;}
+  .hadith-source{font-size:8px;color:var(--gold-soft);font-style:italic;}
+  .test-notice{font-size:9px;color:var(--gold-soft);opacity:0.7;margin-top:6px;letter-spacing:0.5px;}
+
+  /* OKUMA */
+  .quran-layer{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:relative;}
+  .read-header{width:100%;display:flex;align-items:stretch;gap:8px;margin-bottom:6px;}
+  .back-btn{background:var(--panel-soft);border:1px solid var(--line);color:var(--gold-soft);padding:0 14px;border-radius:12px;font-size:12px;font-weight:bold;cursor:pointer;display:flex;align-items:center;}
+  .top-panel{flex:1;background:var(--panel-soft);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;justify-content:space-around;color:var(--ink);font-size:10.5px;cursor:pointer;}
+  .top-panel .val{font-size:11.5px;font-weight:bold;color:var(--gold-soft);margin-top:2px;}
+  .diyanet-tag{font-size:9px;color:var(--gold-soft);background:rgba(227,178,78,0.15);border:1px solid var(--line);border-radius:8px;padding:3px;margin-bottom:6px;width:100%;text-align:center;font-weight:bold;}
+
+  .quran-page-wrapper{position:relative;width:100%;flex:1;display:flex;flex-direction:column;margin-bottom:8px;min-height:0;}
+  .fullscreen-btn{position:absolute;top:10px;right:10px;z-index:25;background:rgba(10,42,38,0.85);border:1px solid var(--gold);color:var(--gold-soft);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;}
+  .sajda-center-logo{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.65);
+    z-index:30;pointer-events:none;opacity:0;
+    width:96px;height:96px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle, rgba(240,207,135,0.24) 0%, rgba(11,74,67,0.88) 58%, rgba(3,20,18,0.95) 100%);
+    border:1.5px solid rgba(227,178,78,0.72);
+    box-shadow:0 0 36px rgba(227,178,78,0.38), inset 0 0 20px rgba(227,178,78,0.22);
+  }
+  .sajda-center-logo-glyph{
+    font-family:'Amiri',serif;font-size:48px;line-height:1;color:var(--gold-soft);
+    text-shadow:0 0 18px rgba(227,178,78,0.65);
+  }
+  .sajda-center-logo.animate{
+    animation:sajdaCenterFlow 2.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes sajdaCenterFlow{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(0.6);}
+    22%{opacity:1;transform:translate(-50%,-50%) scale(1.06);}
+    36%{opacity:1;transform:translate(-50%,-50%) scale(1);}
+    75%{opacity:1;transform:translate(-50%,-50%) scale(1.02);}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(1.12);}
+  }
+    .hide-mode-btn{position:absolute;top:10px;right:48px;z-index:25;background:rgba(10,42,38,0.85);border:1px solid var(--line);color:var(--gold-soft);height:32px;padding:0 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:bold;cursor:pointer;}
+  .hide-mode-btn.active{background:var(--gold);color:#031412;border-color:var(--gold);}
+  .quran-page.hide-mode .ayah-span .ayah-rest{filter:blur(7px);opacity:0.18;transition:filter 0.25s ease,opacity 0.25s ease;}
+  .quran-page.hide-mode .ayah-span.revealed .ayah-rest{filter:none;opacity:1;}
+  .ezber-range-bar{display:flex;gap:6px;align-items:center;margin-bottom:8px;}
+  .ezber-range-bar input{width:64px;padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,0.4);color:var(--ink);text-align:center;font-size:12px;font-weight:bold;outline:none;}
+  .ezber-mini-btn{flex:1;padding:7px 8px;border-radius:8px;border:1px solid var(--gold);background:rgba(227,178,78,0.16);color:var(--gold-soft);font-size:10.5px;font-weight:bold;cursor:pointer;}
+  .ezber-mini-btn.green{border-color:var(--green);background:rgba(63,184,143,0.18);color:var(--green);}
+  .page-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px;}
+  .page-pill{background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:9px;padding:7px 2px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .page-pill.ongoing{border-color:var(--gold);background:rgba(227,178,78,0.16);}
+  .page-pill.done{border-color:var(--green);background:rgba(63,184,143,0.22);}
+  .juz-pill.selected-juz{box-shadow:0 0 0 2px var(--gold-soft);transform:scale(1.03);}
+  .quran-page{
+    width:100%;height:100%;flex:1;background:var(--page-bg);border-radius:16px;border:1px solid rgba(255,255,255,0.1);
+    padding:16px 14px;direction:rtl;overflow-y:auto;font-family:'Amiri',serif;font-size:22px;line-height:2.4;text-align:justify;text-align-last:center;color:var(--ink);
+  }
+  .quran-page.font-scheherazade{font-family:'Scheherazade New',serif;font-size:25px;}
+  .quran-page.font-noto{font-family:'Noto Naskh Arabic',serif;font-size:21px;}
+
+  .quran-layer.fullscreen-mode .read-header,.quran-layer.fullscreen-mode .diyanet-tag,.quran-layer.fullscreen-mode .audio-bar,.quran-layer.fullscreen-mode .bottom-bar{display:none !important;}
+  .quran-layer.fullscreen-mode .quran-page{border-radius:14px;padding-top:40px;}
+
+  .surah-header-box{width:100%;background:linear-gradient(135deg,rgba(227,178,78,0.2),rgba(10,42,38,0.9));border:1px solid var(--gold);border-radius:10px;padding:6px;margin:8px 0;text-align:center;color:var(--gold-soft);font-size:15px;font-weight:bold;direction:ltr;}
+  .bismillah-block{width:100%;text-align:center;color:var(--gold-soft);font-size:22px;margin:4px 0 10px 0;display:block;}
+  .aya-end{color:var(--gold-soft);font-size:13px;margin:0 4px;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid rgba(227,178,78,0.5);border-radius:50%;}
+  .ayah-span{cursor:pointer;border-radius:6px;padding:2px 3px;transition:all 0.2s;}
+  .ayah-span.playing{background:rgba(227,178,78,0.38);color:#fff;border-bottom:2px solid var(--gold);}
+  .ayah-span.in-range{background:rgba(63,184,143,0.15);border:1px dashed rgba(63,184,143,0.4);}
+
+  /* SES BAR */
+  .audio-bar{width:100%;background:var(--panel-soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .audio-play-btn{width:36px;height:36px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .audio-info{flex:1;overflow:hidden;}
+  .audio-reciter{font-size:11px;font-weight:bold;color:var(--gold-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .audio-status{font-size:9.5px;color:var(--ink-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .repeat-quick-btn{width:34px;height:34px;flex-shrink:0;border-radius:10px;background:rgba(227,178,78,0.12);border:1px solid var(--line);color:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;position:relative;}
+  .repeat-quick-btn.active{background:var(--gold);color:#031412;}
+  .repeat-badge{position:absolute;top:-4px;right:-4px;background:#3fb88f;color:#000;font-size:8px;font-weight:bold;padding:1px 3px;border-radius:6px;}
+
+  .bottom-bar{width:100%;display:flex;justify-content:space-between;align-items:center;}
+  .nav-btn{background:var(--panel-soft);border:1px solid var(--line);color:var(--gold-soft);padding:10px 16px;border-radius:12px;font-weight:bold;font-size:12px;cursor:pointer;}
+  .settings-btn{background:var(--panel-soft);border:1px solid var(--line);width:42px;height:42px;border-radius:50%;display:flex;justify-content:center;align-items:center;color:var(--gold-soft);font-size:18px;cursor:pointer;}
+
+  /* EZBERİM */
+  .ezber-container{width:100%;height:100%;display:flex;flex-direction:column;overflow-y:auto;padding-bottom:10px;}
+  .ezber-header{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:12px;}
+  .ezber-title{font-family:'Cinzel',serif;font-size:16px;font-weight:bold;color:var(--gold-soft);}
+  .ezber-card{background:var(--panel-soft);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;}
+  .progress-ring-box{display:flex;align-items:center;gap:14px;}
+  .progress-big-val{font-size:28px;font-weight:bold;color:var(--gold-soft);font-family:'Cinzel',serif;}
+  .progress-bar-wrap{flex:1;}
+  .progress-bar-bg{width:100%;height:10px;background:rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;margin-top:6px;}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg, #3fb88f, var(--gold));border-radius:6px;transition:width 0.4s ease;}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+  .stat-box{background:rgba(0,0,0,0.3);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;}
+  .stat-val{font-size:14px;font-weight:bold;color:var(--ink);}
+  .stat-lbl{font-size:8px;color:var(--ink-dim);margin-top:2px;}
+  .juz-grid{display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;}
+  .juz-pill{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,0.04);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;}
+  .juz-pill.done{background:rgba(63,184,143,0.2);border-color:var(--green);}
+  .juz-pill.ongoing{background:rgba(227,178,78,0.2);border-color:var(--gold);}
+  .daily-task-box{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(227,178,78,0.15),rgba(10,42,38,0.9));border:1px solid var(--gold);border-radius:12px;padding:12px;}
+  .daily-btn{background:linear-gradient(135deg,var(--gold-soft),var(--gold));border:none;border-radius:8px;padding:8px 12px;font-weight:bold;font-size:11px;color:#241905;cursor:pointer;}
+
+  /* 🎯 SAĞLAMLAŞTIRMA (SES KAYDI) */
+  .teyit-container{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:relative;}
+  .range-header-bar{display:flex;gap:6px;width:100%;margin-bottom:8px;align-items:center;}
+  .range-select{flex:1;background:var(--panel-soft);border:1px solid var(--line);color:var(--gold-soft);padding:8px;border-radius:10px;font-size:11px;font-weight:bold;outline:none;}
+  .mushaf-stage{
+    width:100%;flex:1;background:rgba(3,20,18,0.95);border-radius:16px;border:1px solid var(--line);
+    padding:14px;overflow-y:auto;direction:rtl;font-family:'Amiri',serif;font-size:22px;line-height:2.4;
+    text-align:justify;text-align-last:center;color:var(--ink);box-shadow:inset 0 0 25px rgba(0,0,0,0.7);margin-bottom:8px;
+  }
+  .record-deck{width:100%;background:var(--panel-soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+  .rec-row{display:flex;align-items:center;justify-content:space-between;width:100%;}
+  .rec-mic-btn{
+    background:linear-gradient(135deg,#e5484d,#9e1c20);border:1px solid #ff9999;border-radius:10px;
+    padding:8px 14px;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;
+  }
+  .rec-mic-btn.recording{animation:recPulse 1s infinite alternate;}
+  @keyframes recPulse{0%{transform:scale(1);}100%{transform:scale(1.06);box-shadow:0 0 14px #ff5555;}}
+  .rec-timer{font-family:'Cinzel',serif;font-size:14px;font-weight:bold;color:var(--gold-soft);}
+  .user-audio-player{width:100%;height:32px;outline:none;}
+
+  .eval-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .btn-eval-correct{flex:1;background:linear-gradient(135deg,#3fb88f,#1a694e);border:1px solid var(--green);border-radius:12px;padding:12px 6px;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;}
+  .wrong-counter-box{display:flex;align-items:center;background:rgba(0,0,0,0.5);border:1px solid var(--line);border-radius:10px;padding:3px;gap:6px;}
+  .step-btn{width:28px;height:28px;border-radius:8px;border:none;background:var(--panel-soft);color:var(--gold-soft);font-weight:bold;font-size:14px;cursor:pointer;}
+  .wrong-count-val{font-size:13px;font-weight:bold;color:#ff8a8a;min-width:18px;text-align:center;}
+  .btn-eval-wrong{background:linear-gradient(135deg,#d32f2f,#8b1b1b);border:1px solid var(--red);border-radius:12px;padding:12px 14px;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;}
+  
+  .discipline-alert{width:100%;border-radius:12px;padding:10px;text-align:center;font-weight:bold;font-size:11.5px;display:none;margin-bottom:4px;}
+  .discipline-alert.lvl1{background:rgba(227,178,78,0.2);border:1px solid var(--gold);color:var(--gold-soft);}
+  .discipline-alert.lvl2{background:rgba(255,140,0,0.25);border:1px solid #ff8c00;color:#ffb74d;}
+  .discipline-alert.lvl3{background:rgba(229,72,77,0.25);border:1px solid var(--red);color:#ff9999;}
+  .particle-canvas{position:absolute;inset:0;pointer-events:none;z-index:99;display:none;}
+
+  /* 🌿 HUZUR & TİLAVET */
+  .peace-container{width:100%;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:0 !important;}
+  .peace-stage{position:relative;width:100%;height:60%;overflow:hidden;background:#000;}
+  .peace-bg-video{width:100%;height:100%;object-fit:cover;}
+  .peace-fade-overlay{position:absolute;inset:0;background:linear-gradient(to bottom, transparent 20%, rgba(3,20,18,0.3) 50%, rgba(3,20,18,0.85) 78%, var(--bg-deep) 100%);backdrop-filter:blur(1px);pointer-events:none;}
+  .peace-top-bar{position:absolute;top:12px;left:12px;right:12px;z-index:20;display:flex;justify-content:space-between;align-items:center;}
+  .peace-dock{flex:1;background:var(--bg-deep);display:flex;flex-direction:column;justify-content:space-between;padding:8px 16px 14px 16px;z-index:10;}
+  .ambience-chips-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;}
+  .amb-chip{padding:5px 10px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid var(--line);color:var(--gold-soft);font-size:10px;font-weight:bold;white-space:nowrap;cursor:pointer;}
+  .amb-chip.active{background:var(--gold);color:#031412;border-color:var(--gold);}
+  .peace-selectors{display:flex;gap:6px;margin:6px 0;}
+  .peace-select{flex:1;background:var(--panel-soft);border:1px solid var(--line);color:var(--gold-soft);padding:8px;border-radius:10px;font-size:11px;font-weight:bold;outline:none;}
+  .peace-player-console{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .peace-play-btn{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:#241905;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 20px rgba(227,178,78,0.5);}
+  .peace-track-title{font-size:12px;font-weight:bold;color:var(--ink);text-align:center;}
+  .peace-track-reciter{font-size:10px;color:var(--green);font-weight:bold;}
+
+  /* AYET BULUCU */
+  .search-container{width:100%;height:100%;display:flex;flex-direction:column;}
+  .voice-search-card{background:linear-gradient(135deg,rgba(11,74,67,0.72),rgba(3,20,18,0.95));border:1px solid var(--gold);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,0.4);}
+  .voice-lang-pills{display:flex;gap:6px;width:100%;}
+  .voice-lang-pill{flex:1;text-align:center;padding:6px 8px;border-radius:9px;font-size:10.5px;font-weight:bold;background:rgba(255,255,255,0.05);border:1px solid var(--line);color:var(--ink-dim);cursor:pointer;}
+  .voice-lang-pill.active{background:rgba(227,178,78,0.22);border-color:var(--gold);color:var(--gold-soft);}
+  .mic-search-btn{width:100%;padding:11px 14px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:#241905;font-weight:bold;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(227,178,78,0.3);}
+  .mic-search-btn.listening{background:linear-gradient(135deg,#ff6b6b,#d93838);color:#fff;animation:micPulse 1.2s ease-in-out infinite;}
+  @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(255,85,85,0.6);}70%{box-shadow:0 0 0 12px rgba(255,85,85,0);}100%{box-shadow:0 0 0 0 rgba(255,85,85,0);}}
+  .voice-search-status{font-size:11px;color:var(--ink-dim);text-align:center;min-height:16px;line-height:1.35;}
+  .search-result-arabic{font-family:'Amiri',serif;font-size:19px;line-height:1.9;color:var(--ink);direction:rtl;text-align:right;}
+  .search-input-box{display:flex;gap:6px;width:100%;margin-bottom:8px;}
+  .search-input{flex:1;background:var(--panel-soft);border:1px solid var(--gold);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:13px;outline:none;}
+  .search-submit-btn{background:linear-gradient(135deg,var(--gold-soft),var(--gold));border:none;border-radius:12px;padding:0 16px;color:#241905;font-weight:bold;font-size:13px;cursor:pointer;}
+  .quick-chips-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;width:100%;}
+  .quick-chip{padding:5px 10px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid var(--line);color:var(--gold-soft);font-size:10.5px;white-space:nowrap;cursor:pointer;}
+  .search-results-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:10px;}
+  .search-result-card{background:var(--panel-soft);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;}
+  .search-result-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;color:var(--gold);border-bottom:1px solid rgba(227,178,78,0.2);padding-bottom:4px;}
+  .search-result-turkish{font-size:11.5px;color:var(--ink-dim);line-height:1.5;}
+  .search-open-btn{align-self:flex-end;margin-top:4px;background:rgba(63,184,143,0.2);border:1px solid var(--green);color:var(--green);padding:5px 10px;border-radius:8px;font-size:10.5px;font-weight:bold;cursor:pointer;}
+
+  /* EZAN VAKİTLERİ */
+  .prayer-container{width:100%;height:100%;display:flex;flex-direction:column;overflow-y:auto;padding-bottom:12px;}
+  .location-bar-dual{display:flex;flex-direction:column;gap:6px;background:var(--panel-soft);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;}
+  .select-row{display:flex;gap:6px;width:100%;}
+  .city-select{flex:1;background:rgba(0,0,0,0.4);border:1px solid var(--line);color:var(--gold-soft);padding:8px;border-radius:10px;font-size:11.5px;font-weight:bold;outline:none;}
+  .gps-btn-full{width:100%;background:linear-gradient(135deg,var(--gold-soft),var(--gold));border:none;border-radius:10px;padding:8px;color:#241905;font-weight:bold;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .next-prayer-hero{background:radial-gradient(ellipse at 50% 20%, rgba(227,178,78,0.22), rgba(10,42,38,0.95));border:1px solid var(--gold);border-radius:18px;padding:16px;text-align:center;margin-bottom:12px;}
+  .next-prayer-name{font-family:'Cinzel',serif;font-size:24px;font-weight:bold;color:var(--gold-soft);margin:4px 0;}
+  .countdown-timer{font-family:'Cinzel',serif;font-size:32px;font-weight:bold;color:#fff;letter-spacing:2px;}
+  .prayers-list{display:flex;flex-direction:column;gap:8px;}
+  .prayer-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel-soft);border:1px solid var(--line);border-radius:12px;padding:12px 16px;}
+  .prayer-row.active{background:linear-gradient(135deg, rgba(227,178,78,0.25), rgba(10,42,38,0.9));border-color:var(--gold);}
+  .prayer-name{font-size:13px;font-weight:bold;color:var(--ink);}
+  .prayer-time{font-family:'Cinzel',serif;font-size:15px;font-weight:bold;color:var(--gold-soft);}
+
+  /* KIBLE PUSULASI */
+  .qibla-container{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding-bottom:16px;}
+  .qibla-info-card{width:100%;background:var(--panel-soft);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;}
+  .qibla-target-angle{font-family:'Cinzel',serif;font-size:22px;font-weight:bold;color:var(--gold-soft);}
+  .compass-wrapper{position:relative;width:240px;height:240px;display:flex;align-items:center;justify-content:center;margin:15px 0;}
+  .compass-dial{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle, rgba(11,74,67,0.4) 0%, rgba(3,20,18,0.95) 100%);border:2px solid var(--gold);box-shadow:0 0 25px rgba(0,0,0,0.8);transition:transform 0.15s ease-out;}
+  .compass-dial.aligned{border-color:var(--green);box-shadow:0 0 30px rgba(63,184,143,0.6);}
+  .compass-pointer-fixed{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:14px solid var(--gold);z-index:10;}
+  .compass-kaaba-marker{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:18px;}
+  .qibla-status-banner{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;}
+  .qibla-status-banner.aligned{background:rgba(63,184,143,0.18);border-color:var(--green);}
+  .qibla-status-text{font-size:12.5px;font-weight:bold;color:var(--gold-soft);}
+  .qibla-status-banner.aligned .qibla-status-text{color:var(--green);}
+  .compass-flip-btn{margin-top:6px;background:rgba(227,178,78,0.15);border:1px solid var(--gold);color:var(--gold-soft);padding:6px 12px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;}
+
+  /* MODALLAR */
+  .overlay-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(3px);display:none;z-index:90;}
+  .overlay-backdrop.active{display:block;}
+  .settings-modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:88%;background:rgba(3,20,18,0.98);border:1px solid var(--line);border-radius:20px;padding:18px;color:var(--ink);display:none;flex-direction:column;gap:12px;z-index:100;max-height:85vh;overflow-y:auto;}
+  .settings-modal.active{display:flex;}
+  .modal-title-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;color:var(--gold-soft);font-family:'Cinzel',serif;font-weight:700;}
+  .reciter-cat-header{font-size:10px;font-weight:bold;color:var(--gold);margin-top:6px;margin-bottom:4px;letter-spacing:1px;text-transform:uppercase;}
+  .reciter-list{display:flex;flex-direction:column;gap:6px;}
+  .reciter-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:rgba(255,255,255,0.02);}
+  .reciter-item.selected{border-color:var(--gold);background:rgba(227,178,78,0.15);}
+  .reciter-name{font-size:12px;font-weight:bold;color:var(--ink);}
+  .reciter-badge{font-size:8.5px;color:var(--ink-dim);margin-top:2px;}
+  .reciter-badge.tr{color:#3fb88f;font-weight:bold;}
+
+  .font-options{display:flex;gap:6px;width:100%;margin-top:4px;}
+  .font-btn{flex:1;padding:8px 4px;background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:10px;color:var(--ink-dim);font-size:11px;text-align:center;cursor:pointer;}
+  .font-btn.active{background:rgba(227,178,78,0.2);border-color:var(--gold);color:var(--gold-soft);font-weight:bold;}
+  .calib-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;}
+  .calib-btn{background:rgba(227,178,78,0.15);border:1px solid var(--gold);color:var(--gold-soft);padding:6px 12px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;}
+  .calib-btn.active{background:var(--gold);color:#031412;}
+  .speed-block{display:flex;flex-direction:column;gap:6px;}
+  .speed-range{-webkit-appearance:none;width:100%;height:8px;border-radius:6px;background:linear-gradient(90deg,#4d94ff 0%,#3fb88f 25%,#f2b705 60%,#e5484d 100%);outline:none;}
+  .speed-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--gold);cursor:pointer;}
+  .speed-ticks{display:flex;justify-content:space-between;font-size:8px;color:var(--ink-dim);}
+  .speed-ticks span.active{color:var(--gold-soft);font-weight:bold;}
+  
+  .repeat-option-block{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:12px;padding:10px;}
+  .repeat-option-title{font-size:11.5px;font-weight:bold;color:var(--gold-soft);display:flex;justify-content:space-between;align-items:center;}
+  .pill-group{display:flex;gap:4px;width:100%;margin-top:4px;}
+  .pill-choice{flex:1;padding:7px 2px;background:rgba(255,255,255,0.06);border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);font-size:11px;font-weight:bold;text-align:center;cursor:pointer;}
+  .pill-choice.active{background:var(--gold);color:#031412;border-color:var(--gold);}
+  .range-select-row{display:flex;gap:8px;margin-top:6px;}
+  .range-select-box{flex:1;display:flex;flex-direction:column;gap:3px;}
+  .range-select-box label{font-size:9.5px;color:var(--ink-dim);}
+  .range-select-box select{padding:8px;background:rgba(0,0,0,0.5);border:1px solid var(--line);border-radius:8px;color:var(--gold-soft);font-weight:bold;font-size:12px;outline:none;}
+  .page-pop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:390px;background:radial-gradient(circle at 50% 0%, rgba(227,178,78,0.12), rgba(3,20,18,0.98) 60%);border:1px solid var(--line);border-radius:18px;padding:14px;display:none;flex-direction:column;gap:10px;z-index:100;box-shadow:0 18px 45px rgba(0,0,0,0.85);}
+  .page-pop.active{display:flex;}
+  .page-pop-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--gold-soft);font-weight:bold;font-size:12.5px;letter-spacing:0.5px;}
+  .page-pop-cols{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:stretch;}
+  .jump-col{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,0.025);border:1px solid rgba(227,178,78,0.18);border-radius:14px;padding:9px;}
+  .jump-col-title{text-align:center;font-size:11px;font-weight:bold;color:var(--gold);letter-spacing:0.6px;}
+  .wheel-picker{position:relative;height:156px;overflow:hidden;border-radius:12px;background:linear-gradient(180deg,rgba(1,8,7,0.94) 0%,rgba(11,74,67,0.34) 50%,rgba(1,8,7,0.94) 100%);border:1px solid rgba(227,178,78,0.28);box-shadow:inset 0 14px 18px rgba(0,0,0,0.72),inset 0 -14px 18px rgba(0,0,0,0.72);perspective:260px;}
+  .wheel-picker::before,.wheel-picker::after{content:'';position:absolute;left:0;right:0;height:46px;pointer-events:none;z-index:3;}
+  .wheel-picker::before{top:0;background:linear-gradient(180deg,rgba(2,14,12,0.92),rgba(2,14,12,0));}
+  .wheel-picker::after{bottom:0;background:linear-gradient(0deg,rgba(2,14,12,0.92),rgba(2,14,12,0));}
+  .wheel-highlight{position:absolute;left:5px;right:5px;top:50%;height:36px;transform:translateY(-50%);border-top:1px solid rgba(227,178,78,0.65);border-bottom:1px solid rgba(227,178,78,0.65);background:linear-gradient(90deg,rgba(227,178,78,0.06),rgba(227,178,78,0.18),rgba(227,178,78,0.06));border-radius:8px;pointer-events:none;z-index:2;box-shadow:0 0 12px rgba(227,178,78,0.15);}
+  .wheel-list{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-ms-overflow-style:none;padding:60px 0;-webkit-overflow-scrolling:touch;}
+  .wheel-list::-webkit-scrollbar{display:none;}
+  .wheel-item{height:36px;line-height:36px;scroll-snap-align:center;text-align:center;font-size:13px;color:var(--ink-dim);opacity:0.45;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;transform-origin:center center;transition:color 0.12s ease;}
+  .wheel-item.selected{color:var(--gold-soft);font-weight:bold;font-size:14px;opacity:1;text-shadow:0 0 8px rgba(227,178,78,0.4);}
+  .page-pop input{width:100%;padding:8px 6px;border-radius:10px;border:1px solid var(--gold);background:rgba(0,0,0,0.45);color:var(--ink);text-align:center;font-size:14px;font-weight:bold;outline:none;}
+  .page-pop input::placeholder{font-size:11.5px;font-weight:normal;color:var(--ink-dim);}
+  .page-pop button{width:100%;padding:9px 6px;background:linear-gradient(135deg,var(--gold-soft),var(--gold));border:none;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;color:#241905;box-shadow:0 3px 10px rgba(227,178,78,0.25);}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ==================== 1. EKRAN: ANA MENÜ ==================== -->
+  <div class="screen active" id="homeScreen">
+    <div class="home-top-row">
+      <div class="exam-top-bar" id="examTopBar" title="Müftülük / Hafızlık Sınavı geçişi için dokun">
+        <div class="exam-top-left">
+          <div class="exam-top-title"><span id="examBarTitle">🕌 HAFIZLIK SINAVI</span><span class="exam-tag" id="examBarTag">Resmî</span></div>
+          <div class="exam-top-sub" id="examBarSub">11 Ocak 2027 • Dokun: Müftülük</div>
+        </div>
+        <div class="exam-top-timer" id="examBarTimer">--g --:--:--</div>
+      </div>
+      <button class="home-settings-btn" id="btnHomeSettings" title="Tema & Genel Ayarlar">⚙️</button>
+    </div>
+    <div class="header-area">
+      <div class="logo-wrapper">
+        <svg class="app-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff5d1" /><stop offset="50%" stop-color="#e3b24e" /><stop offset="100%" stop-color="#9a711c" /></linearGradient>
+            <radialGradient id="badgeBg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0b4a43" /><stop offset="100%" stop-color="#021311" /></radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46" stroke="url(#goldGrad)" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.6"/>
+          <circle cx="50" cy="50" r="43" fill="url(#badgeBg)" stroke="url(#goldGrad)" stroke-width="2"/>
+          <rect x="26" y="26" width="48" height="48" fill="none" stroke="url(#goldGrad)" stroke-width="0.8" opacity="0.25"/>
+          <rect x="26" y="26" width="48" height="48" fill="none" stroke="url(#goldGrad)" stroke-width="0.8" opacity="0.25" transform="rotate(45 50 50)"/>
+          <path d="M50 14 C40 14 36 22 36 22 C40 18 48 18 52 23 C56 28 53 34 50 36 C57 33 60 25 58 20 C56 16 53 14 50 14 Z" fill="url(#goldGrad)" opacity="0.85"/>
+          <circle cx="43" cy="22" r="1.5" fill="#fff" />
+          <path d="M50 48 C42 42 32 44 26 47 C24 57 25 67 26 69 C32 66 42 64 50 70 Z" fill="url(#goldGrad)" opacity="0.95"/>
+          <path d="M48 51 C41 46 34 47 28 50 C27 57 28 64 29 66 C34 64 42 62 48 67 Z" fill="#031412" opacity="0.4"/>
+          <path d="M50 48 C58 42 68 44 74 47 C76 57 75 67 74 69 C68 66 58 64 50 70 Z" fill="url(#goldGrad)" opacity="0.95"/>
+          <path d="M52 51 C59 46 66 47 72 50 C73 57 72 64 71 66 C66 64 58 62 52 67 Z" fill="#031412" opacity="0.4"/>
+          <path d="M36 67 L30 82 M64 67 L70 82" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M30 82 L70 82" stroke="url(#goldGrad)" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+          <path d="M43 72 L57 82 M57 72 L43 82" stroke="url(#goldGrad)" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="kicker">ﷺ HAFIZLIK YOLCULUĞU</div>
+      <div class="main-title">HAFIZLIK YAPIYORUM</div>
+      <div class="title-rule"><span class="line"></span><span class="dot"></span><span class="line"></span></div>
+    </div>
+
+    <!-- 6 KARTLI MENÜ -->
+    <div class="grid-container">
+      <div class="menu-card" id="btnQuran">
+        <div class="icon-quran-calligraphy">القرآن</div>
+        <div class="card-title">KUR'AN-I KERİM</div>
+      </div>
+
+      <div class="menu-card" id="btnEzber">
+        <div class="card-title" id="homeProgressVal" style="color:var(--gold-soft);font-size:22px;margin-bottom:6px;">%0</div>
+        <div class="card-title">EZBERİM</div>
+        <div class="card-sub">HAFIZLIK TAKİBİ</div>
+      </div>
+
+      <div class="menu-card" id="btnPrayer">
+        <svg class="card-icon-svg" viewBox="0 0 24 24">
+          <path d="M12 3c-4.5 0-7 3.5-7 7v11h14V10c0-3.5-2.5-7-7-7z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 3V1M9 21v-5a3 3 0 0 1 6 0v5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="card-title">EZAN VAKİTLERİ</div>
+        <div class="card-sub" id="homePrayerCitySub">Konya / Selçuklu</div>
+      </div>
+
+      <div class="menu-card" id="btnQibla">
+        <svg class="card-icon-svg" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="12 2 15 9 12 11 9 9 12 2" fill="var(--gold-soft)"/>
+          <polygon points="12 22 9 15 12 13 15 15 12 22" fill="rgba(255,255,255,0.2)"/>
+        </svg>
+        <div class="card-title">KIBLE PUSULASI</div>
+        <div class="card-sub">CANLI KÂBE YÖNÜ</div>
+      </div>
+
+      <div class="menu-card" id="btnSearch">
+        <svg class="card-icon-svg" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="card-title">AYET BULUCU</div>
+        <div class="card-sub">FİHRİST & ARAMA</div>
+      </div>
+
+      <div class="menu-card" id="btnTeyit">
+        <div style="font-size:24px;margin-bottom:6px;filter:drop-shadow(0 0 6px var(--green));">🎯</div>
+        <div class="card-title">SAĞLAMLAŞTIRMA</div>
+        <div class="card-sub" style="color:var(--green);">SES KAYDI &amp; TEYİT</div>
+      </div>
+    </div>
+
+    <!-- 💡 ÖNERİ & GÖRÜŞ BİLDİR -->
+    <div class="suggest-banner-btn" id="btnOpenSuggestions">
+      <div class="voice-banner-left">
+        <div class="voice-banner-icon">💡</div>
+        <div>
+          <div class="voice-banner-title">ÖNERİ &amp; FİKİR GÖNDER</div>
+          <div class="voice-banner-sub">Eklenmesini istediğin özellikleri yaz, sadece geliştirici görsün</div>
+        </div>
+      </div>
+      <div class="voice-banner-arrow" style="font-size:14px;color:var(--gold-soft);font-weight:bold;">➔</div>
+    </div>
+
+    <!-- 📜 GÜNÜN HADİSİ -->
+    <div class="hadith-banner">
+      <div class="hadith-header">
+        <span class="hadith-title">📜 GÜNÜN HADİS-İ ŞERİFİ</span>
+        <span style="font-size:7.5px;color:var(--ink-dim);background:rgba(0,0,0,0.3);padding:1px 4px;border-radius:4px;">24 Saatte Bir</span>
+      </div>
+      <div class="hadith-text" id="lblHadithText">"Sizin en hayırlınız, Kur'an'ı öğrenen ve öğretendir."</div>
+      <div class="hadith-source" id="lblHadithSource">(Buhârî, Fezâilü'l-Kur'ân, 21)</div>
+    </div>
+
+    <div class="test-notice">⚡ Uygulama Test Aşamasındadır :)</div>
+  </div>
+
+  <!-- ==================== 2. EKRAN: OKUMA EKRANI ==================== -->
+  <div class="screen" id="quranScreen">
+    <div class="quran-layer" id="quranLayer">
+      <div class="read-header">
+        <button class="back-btn" id="btnBack">← Menü</button>
+        <div class="top-panel" id="btnOpenPagePop">
+          <div class="item">Sure<div class="val" id="lblSure">...</div></div>
+          <div class="item">Ayet<div class="val" id="lblAyet">...</div></div>
+          <div class="item">Cüz<div class="val" id="lblCuz">...</div></div>
+          <div class="item">Sayfa<div class="val" id="lblSayfa">1</div></div>
+        </div>
+      </div>
+
+      <div class="diyanet-tag">🕌 DİYANET HAFIZLIK STANDARDI · SENKRONİZE</div>
+
+      <div class="quran-page-wrapper">
+        <div class="sajda-center-logo" id="sajdaCenterLogo" aria-hidden="true">
+          <span class="sajda-center-logo-glyph">۩</span>
+        </div>
+        <button class="hide-mode-btn" id="btnHideMode" title="Ayet Gizleme (Ezber Testi)">👁️ Gizle</button>
+        <button class="fullscreen-btn" id="btnFullscreen" title="Tam Ekran">⛶</button>
+        <div class="quran-page" id="quranText">Sayfa yükleniyor...</div>
+      </div>
+
+      <div class="audio-bar">
+        <div class="audio-play-btn" id="btnPlay">▶</div>
+        <div class="audio-info">
+          <div class="audio-reciter" id="audioReciterName">İshak Danış (Canlı Sunucu)</div>
+          <div class="audio-status" id="audioStatus">Dinlemek istediğin ayete dokun</div>
+        </div>
+        <div class="repeat-quick-btn" id="btnOpenRepeatModal" title="Ezber Tekrar Ayarları">
+          🔁
+          <span class="repeat-badge" id="repeatActiveBadge" style="display:none;">1x</span>
+        </div>
+      </div>
+      <audio id="player" preload="auto"></audio>
+      <audio id="preloader" preload="auto"></audio>
+
+      <div class="bottom-bar">
+        <button class="nav-btn" id="btnNext">← Sonraki</button>
+        <div class="settings-btn" id="btnSettings">⚙️</div>
+        <button class="nav-btn" id="btnPrev">Önceki →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. EKRAN: EZBERİM EKRANI ==================== -->
+  <div class="screen" id="ezberScreen">
+    <div class="ezber-container">
+      <div class="ezber-header">
+        <button class="back-btn" id="btnBackEzber">← Menü</button>
+        <div class="ezber-title">HAFIZLIK TAKİBİ</div>
+        <div style="width:40px;"></div>
+      </div>
+
+      <div class="ezber-card">
+        <div class="progress-ring-box">
+          <div class="progress-big-val" id="ezberBigVal">%0</div>
+          <div class="progress-bar-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gold-soft);">
+              <span>Hafızlık İlerlemesi</span>
+              <span id="ezberJuzCount">0 / 30 Cüz</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="ezberProgressFill" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="statPagesDone">0</div><div class="stat-lbl">EZBER SAYFA</div></div>
+          <div class="stat-box"><div class="stat-val" id="statPagesLeft">604</div><div class="stat-lbl">KALAN SAYFA</div></div>
+          <div class="stat-box"><div class="stat-val" id="statJuzOngoing">0</div><div class="stat-lbl">ÇALIŞILAN</div></div>
+        </div>
+      </div>
+
+      <div class="ezber-card" style="padding:10px 12px;">
+        <div class="daily-task-box">
+          <div class="daily-task-info">
+            <div style="font-size:12px;font-weight:bold;color:var(--gold-soft);">📖 Günün Dersi (Ham)</div>
+            <div id="dailyTaskSub" style="font-size:9.5px;color:var(--ink-dim);margin-top:2px;">1. Cüz / 1. Sayfa</div>
+          </div>
+          <button class="daily-btn" id="btnGoDaily">Derse Başla →</button>
+        </div>
+      </div>
+
+      <div class="ezber-card">
+        <div style="font-size:11px;font-weight:bold;color:var(--gold-soft);margin-bottom:6px;">HIZLI SAYFA ARALIĞI İŞARETLE</div>
+        <div class="ezber-range-bar">
+          <input type="number" id="ezberRangeFrom" min="1" max="604" placeholder="Baş">
+          <span style="color:var(--gold-soft);font-weight:bold;">–</span>
+          <input type="number" id="ezberRangeTo" min="1" max="604" placeholder="Son">
+          <button class="ezber-mini-btn green" id="btnMarkRangeDone">✅ Ezber</button>
+          <button class="ezber-mini-btn" id="btnMarkRangeOngoing">⏳ Çalış</button>
+        </div>
+        <div style="font-size:10px;color:var(--ink-dim);">Örn: 1 - 100 yazıp tek dokunuşla ezberlendi işaretleyin</div>
+      </div>
+
+      <div class="ezber-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:bold;color:var(--gold-soft);" id="lblSelectedJuzTitle">1. CÜZ SAYFALARI (1 - 21)</span>
+          <div style="display:flex;gap:5px;">
+            <button class="ezber-mini-btn green" id="btnJuzAllDone" style="padding:4px 7px;font-size:9.5px;">Tümünü ✅</button>
+            <button class="ezber-mini-btn" id="btnJuzClear" style="padding:4px 7px;font-size:9.5px;">Sıfırla</button>
+          </div>
+        </div>
+        <div class="page-grid" id="pageStatusGrid"></div>
+      </div>
+
+      <div class="ezber-card">
+        <div style="font-size:11px;font-weight:bold;color:var(--gold-soft);margin-bottom:8px;">30 CÜZ SEÇİCİ (SAYFALARINI AÇMAK İÇİN DOKUN)</div>
+        <div class="juz-grid" id="juzGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. EKRAN: 🎯 SAĞLAMLAŞTIRMA (SES KAYDI & HATA DİSİPLİNİ) ==================== -->
+  <div class="screen" id="teyitScreen">
+    <div class="teyit-container">
+      
+      <!-- 🎊 2 SANİYELİK KUTLAMA PARTİKÜLÜ -->
+      <canvas class="particle-canvas" id="confettiCanvas"></canvas>
+
+      <div class="ezber-header" style="margin-bottom:4px;width:100%;">
+        <button class="back-btn" id="btnBackTeyit">← Menü</button>
+        <div class="ezber-title">EZBER SAĞLAMLAŞTIRMA</div>
+        <div style="width:40px;"></div>
+      </div>
+
+      <div class="range-header-bar">
+        <select class="range-select" id="selRangeSurah" title="Sure Seçin"></select>
+        <select class="range-select" id="selRangeStartAyah" title="Başlangıç Ayeti"></select>
+        <span style="color:var(--gold-soft);font-weight:bold;">➔</span>
+        <select class="range-select" id="selRangeEndAyah" title="Bitiş Ayeti"></select>
+      </div>
+
+      <div class="mushaf-stage" id="mushafRangeStage">Ayetler yükleniyor...</div>
+
+      <div class="discipline-alert" id="disciplineBox"></div>
+
+      <div class="record-deck">
+        <div class="rec-row">
+          <button class="rec-mic-btn" id="btnVoiceRecord">
+            <span id="recIcon">🎙️</span>
+            <span id="recText">Kaydı Başlat</span>
+          </button>
+          <div class="rec-timer" id="recTimer">00:00</div>
+        </div>
+        <audio class="user-audio-player" id="userAudioPlayer" controls style="display:none;"></audio>
+      </div>
+
+      <div class="eval-bar">
+        <button class="btn-eval-correct" id="btnEvalCorrect">
+          <span>✅</span> Doğru Okudum
+        </button>
+
+        <div class="wrong-counter-box">
+          <button class="step-btn" id="btnMinusMistake">−</button>
+          <span class="wrong-count-val" id="lblMistakeCount">1</span>
+          <button class="step-btn" id="btnPlusMistake">+</button>
+        </div>
+
+        <button class="btn-eval-wrong" id="btnEvalWrong">
+          <span>❌</span> Yanlışım Var
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 6. EKRAN: 🔍 AYET BULUCU ==================== -->
+  <div class="screen" id="searchScreen">
+    <div class="search-container">
+      <div class="ezber-header" style="margin-bottom:8px;">
+        <button class="back-btn" id="btnBackSearch">← Menü</button>
+        <div class="ezber-title">AYET BULUCU</div>
+        <div style="width:40px;"></div>
+      </div>
+
+      <div class="voice-search-card">
+        <div class="voice-lang-pills" id="voiceLangPills">
+          <div class="voice-lang-pill active" data-lang="ar-SA">🇸🇦 Arapça Ayet Oku</div>
+          <div class="voice-lang-pill" data-lang="tr-TR">🇹🇷 Türkçe Kelime Söyle</div>
+        </div>
+        <button class="mic-search-btn" id="btnVoiceSearch">🎙️ Mikrofonu Aç &amp; Ayeti Söyle</button>
+        <div class="voice-search-status" id="voiceSearchStatus">Mikrofona dokunup ayeti okuyun; hangi sure ve sayfada olduğunu bulalım</div>
+      </div>
+
+      <div class="search-input-box">
+        <input type="text" class="search-input" id="inputSearchQuery" placeholder="Veya Arapça / Türkçe yazın...">
+        <button class="search-submit-btn" id="btnExecuteSearch">Bul</button>
+      </div>
+
+      <div class="quick-chips-row">
+        <div class="quick-chip" data-word="Sabır">⏳ Sabır</div>
+        <div class="quick-chip" data-word="Namaz">🕌 Namaz</div>
+        <div class="quick-chip" data-word="Cennet">🌴 Cennet</div>
+        <div class="quick-chip" data-word="Dua">🤲 Dua</div>
+        <div class="quick-chip" data-word="Tevbe">✨ Tevbe</div>
+        <div class="quick-chip" data-word="Oruç">🌙 Oruç</div>
+        <div class="quick-chip" data-word="Anne Baba">👨‍👩‍👧 Anne Baba</div>
+      </div>
+
+      <div class="search-results-list" id="searchResultsList">
+        <div style="text-align:center;color:var(--ink-dim);font-size:12px;margin-top:40px;">
+          Kelime yazıp <b>Bul</b> butonuna basın veya hazır etiketlere dokunun.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. EKRAN: 🕌 EZAN VAKİTLERİ ==================== -->
+  <div class="screen" id="prayerScreen">
+    <div class="prayer-container">
+      <div class="ezber-header">
+        <button class="back-btn" id="btnBackPrayer">← Menü</button>
+        <div class="ezber-title">EZAN VAKİTLERİ</div>
+        <div style="width:40px;"></div>
+      </div>
+
+      <div class="location-bar-dual">
+        <div class="select-row">
+          <select class="city-select" id="selProvince" title="İl Seçin"></select>
+          <select class="city-select" id="selDistrict" title="İlçe Seçin"></select>
+        </div>
+        <button class="gps-btn-full" id="btnGps">📍 Otomatik Konum Bul</button>
+      </div>
+
+      <div class="next-prayer-hero">
+        <div style="font-size:11px;color:var(--ink-dim);letter-spacing:1px;">SIRADAKİ VAKTE KALAN SÜRE</div>
+        <div class="next-prayer-name" id="lblNextPrayerName">Vakit Hesaplanıyor...</div>
+        <div class="countdown-timer" id="lblCountdown">--:--:--</div>
+        <div style="font-size:9.5px;color:var(--gold-soft);margin-top:6px;" id="lblPrayerDate">Diyanet Resmi Takvimi</div>
+      </div>
+
+      <div class="prayers-list" id="prayersList">
+        <div class="prayer-row" data-prayer="Imsak"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">🌌</span><span class="prayer-name">İmsak</span></div><div class="prayer-time" id="timeImsak">--:--</div></div>
+        <div class="prayer-row" data-prayer="Sunrise"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">🌅</span><span class="prayer-name">Güneş</span></div><div class="prayer-time" id="timeGunes">--:--</div></div>
+        <div class="prayer-row" data-prayer="Dhuhr"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">☀️</span><span class="prayer-name">Öğle</span></div><div class="prayer-time" id="timeOgle">--:--</div></div>
+        <div class="prayer-row" data-prayer="Asr"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">🌤️</span><span class="prayer-name">İkindi</span></div><div class="prayer-time" id="timeIkindi">--:--</div></div>
+        <div class="prayer-row" data-prayer="Maghrib"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">🌇</span><span class="prayer-name">Akşam</span></div><div class="prayer-time" id="timeAksam">--:--</div></div>
+        <div class="prayer-row" data-prayer="Isha"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">🌙</span><span class="prayer-name">Yatsı</span></div><div class="prayer-time" id="timeYatsi">--:--</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. EKRAN: 🧭 KIBLE PUSULASI ==================== -->
+  <div class="screen" id="qiblaScreen">
+    <div class="qibla-container">
+      <div class="ezber-header" style="margin-bottom:0;">
+        <button class="back-btn" id="btnBackQibla">← Menü</button>
+        <div class="ezber-title">KIBLE PUSULASI</div>
+        <div style="width:40px;"></div>
+      </div>
+
+      <div class="qibla-info-card">
+        <div class="qibla-target-angle" id="lblQiblaDegree">152° GÜNEYDOĞU</div>
+        <div style="font-size:10.5px;color:var(--ink-dim);margin-top:2px;" id="lblQiblaLocation">Kâbe Açısı (Mekke)</div>
+      </div>
+
+      <div class="compass-wrapper">
+        <div class="compass-pointer-fixed"></div>
+        <div class="compass-dial" id="compassDial">
+          <div class="compass-kaaba-marker" id="kaabaMarker">🕋</div>
+          <div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-weight:bold;color:#ff5555;font-size:12px;">K</div>
+          <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-weight:bold;color:var(--ink-dim);font-size:12px;">G</div>
+          <div style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-weight:bold;color:var(--ink-dim);font-size:12px;">D</div>
+          <div style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-weight:bold;color:var(--ink-dim);font-size:12px;">B</div>
+        </div>
+      </div>
+
+      <div class="qibla-status-banner" id="qiblaBanner">
+        <div class="qibla-status-text" id="lblQiblaStatus">Telefonu yatay tutarak çevirin</div>
+        <button class="compass-flip-btn" id="btnFlipCompass">🔄 180° Ters Çevir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEKRAR MODALI -->
+  <div class="settings-modal" id="repeatModal">
+    <div class="modal-title-row"><span>🔁 HAFIZLIK TEKRAR MOTORU</span><span class="btn-close" style="cursor:pointer;">✕</span></div>
+    <div class="repeat-option-block">
+      <div class="repeat-option-title"><span>Tek Ayet Tekrarı</span><span id="lblAyahRepeatState" style="color:var(--green);font-size:10.5px;">1x (Normal)</span></div>
+      <div class="pill-group" id="ayahRepeatPills">
+        <div class="pill-choice active" data-count="1">1x</div>
+        <div class="pill-choice" data-count="3">3x</div>
+        <div class="pill-choice" data-count="5">5x</div>
+        <div class="pill-choice" data-count="10">10x</div>
+        <div class="pill-choice" data-count="999">Sonsuz (∞)</div>
+      </div>
+    </div>
+    <div class="calib-row" style="background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:12px;padding:10px;">
+      <div><div style="font-weight:bold;font-size:12px;color:var(--gold-soft);">Sayfa Tekrarı (Döngü)</div><div style="font-size:9.5px;color:var(--ink-dim);">Sayfa bitince sonrakine geçmez, baştan okur</div></div>
+      <button class="calib-btn" id="btnTogglePageRepeat">Kapalı</button>
+    </div>
+    <div class="repeat-option-block">
+      <div class="repeat-option-title"><span>📖 Sure Dinleme</span><span id="lblSurahListenState" style="color:var(--green);font-size:10.5px;">Kapalı</span></div>
+      <div class="pill-group" id="surahListenPills">
+        <div class="pill-choice active" data-mode="off">Kapalı</div>
+        <div class="pill-choice" data-mode="once">1x (Bitince Dur)</div>
+        <div class="pill-choice" data-mode="loop">Döngü (∞)</div>
+      </div>
+      <button class="calib-btn" id="btnPlaySurahFromStart" style="width:100%;margin-top:8px;padding:8px;font-size:11px;">▶ Bulunulan Sureyi Baştan Dinle</button>
+    </div>
+    <div class="repeat-option-block">
+      <div class="repeat-option-title"><span>Seçilen Ayetler Aralığı (A-B)</span><button class="calib-btn" id="btnToggleRangeRepeat" style="padding:4px 8px;font-size:10px;">Kapalı</button></div>
+      <div class="range-select-row" id="rangeSelectRow" style="opacity:0.5;pointer-events:none;">
+        <div class="range-select-box"><label>Başlangıç Ayeti:</label><select id="selRangeStart"></select></div>
+        <div class="range-select-box"><label>Bitiş Ayeti:</label><select id="selRangeEnd"></select></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AYARLAR & HOCA SEÇİMİ MODALI -->
+  <div class="settings-modal" id="settingsModal">
+    <div class="modal-title-row"><span>AYARLAR & HOCA SEÇİMİ</span><span class="btn-close" style="cursor:pointer;">✕</span></div>
+    <div class="speed-block" style="border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:4px;">
+      <div style="display:flex;justify-content:space-between;width:100%;"><span>Okuma Hızı</span><span id="speedValueLabel" style="color:var(--gold-soft);font-weight:bold;">1.0x</span></div>
+      <input type="range" id="speedSlider" class="speed-range" min="0" max="7" step="any" value="2">
+      <div class="speed-ticks" id="speedTicks">
+        <span>0.5x</span><span>0.75x</span><span class="active">1.0x</span><span>1.25x</span><span>1.5x</span><span>2.0x</span><span>2.5x</span><span>3.0x</span>
+      </div>
+    </div>
+    <div>
+      <div class="reciter-cat-header">🇹🇷 Türk Hocalar (Diyanet)</div>
+      <div class="reciter-list" id="reciterListTR"></div>
+      <div class="reciter-cat-header" style="margin-top:10px;">🌍 Arap Hocalar & Kâbe İmamları</div>
+      <div class="reciter-list" id="reciterListAR"></div>
+    </div>
+    <div class="calib-row" style="border-top:1px solid var(--line);padding-top:8px;">
+      <div><div style="font-weight:bold;font-size:12px;color:var(--gold-soft);">Diyanet Mushafı Uyumu</div><div style="font-size:9.5px;color:var(--ink-dim);">Fiziksel kitapla sayfa farkını eşitler</div></div>
+      <button class="calib-btn active" id="btnDiyanetOffset">Aktif (+1 Sayfa)</button>
+    </div>
+    <div class="speed-block">
+      <span>Yazı Tipi</span>
+      <div class="font-options">
+        <div class="font-btn active" data-font="font-amiri">Amiri</div>
+        <div class="font-btn" data-font="font-scheherazade">Hazine</div>
+        <div class="font-btn" data-font="font-noto">Dijital</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAYFAYA / SUREYE GİT MODALI -->
+  <div class="page-pop" id="pagePop">
+    <div class="page-pop-header">
+      <span>📖 SAYFA & SURE SEÇİMİ</span>
+      <span class="btn-close" style="cursor:pointer;font-size:15px;padding:0 4px;">✕</span>
+    </div>
+    <div class="page-pop-cols">
+      <div class="jump-col">
+        <div class="jump-col-title">SAYFA (1 - 604)</div>
+        <div class="wheel-picker" id="pageWheelWrap">
+          <div class="wheel-highlight"></div>
+          <div class="wheel-list" id="pageWheelList"></div>
+        </div>
+        <input type="number" id="inputPageNum" min="1" max="604" placeholder="Sayfa No">
+        <button id="btnGoToPage">SAYFAYA GİT</button>
+      </div>
+      <div class="jump-col">
+        <div class="jump-col-title">SURE (1 - 114)</div>
+        <div class="wheel-picker" id="surahWheelWrap">
+          <div class="wheel-highlight"></div>
+          <div class="wheel-list" id="surahWheelList"></div>
+        </div>
+        <input type="number" id="inputSurahNum" min="1" max="114" placeholder="Sure No">
+        <button id="btnGoToSurah">SUREYE GİT</button>
+      </div>
+    </div>
+  </div>
+  <!-- GENEL AYARLAR & TEMA MODALI -->
+  <div class="settings-modal" id="homeSettingsModal">
+    <div class="modal-title-row"><span>⚙️ TEMA &amp; GENEL AYARLAR</span><span class="btn-close" style="cursor:pointer;">✕</span></div>
+    <div>
+      <div class="reciter-cat-header">🎨 Arka Plan &amp; Renk Teması</div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+    <div class="speed-block" style="border-top:1px solid var(--line);padding-top:8px;">
+      <span>Kur'an Yazı Boyutu</span>
+      <div class="pill-group" id="fontSizePills">
+        <div class="pill-choice" data-size="18">Küçük</div>
+        <div class="pill-choice active" data-size="22">Normal</div>
+        <div class="pill-choice" data-size="26">Büyük</div>
+        <div class="pill-choice" data-size="30">Çok Büyük</div>
+      </div>
+    </div>
+    <div class="calib-row" style="border-top:1px solid var(--line);padding-top:8px;">
+      <div><div style="font-weight:bold;font-size:12px;color:var(--gold-soft);">Ana Menü Sınav Sayacı</div><div style="font-size:9.5px;color:var(--ink-dim);">Üstteki sınav geri sayım çubuğunu göster</div></div>
+      <button class="calib-btn active" id="btnToggleExamBar">Açık</button>
+    </div>
+    <div class="calib-row" style="border-top:1px solid var(--line);padding-top:8px;">
+      <div><div style="font-weight:bold;font-size:12px;color:var(--gold-soft);">Diyanet Mushafı Uyumu</div><div style="font-size:9.5px;color:var(--ink-dim);">Fiziksel kitapla sayfa farkını eşitler</div></div>
+      <button class="calib-btn active" id="btnHomeDiyanetOffset">Aktif (+1 Sayfa)</button>
+    </div>
+  </div>
+
+  <!-- 💡 ÖNERİLER MODALI -->
+  <div class="settings-modal" id="suggestionsModal">
+    <div class="modal-title-row"><span id="suggestModalTitle" style="cursor:pointer;">💡 ÖNERİ &amp; GÖRÜŞ GÖNDER</span><span class="btn-close" style="cursor:pointer;">✕</span></div>
+    <div style="font-size:11px;color:var(--ink-dim);line-height:1.4;">
+      Uygulamaya eklenmesini istediğin bir özellik veya iyileştirme fikrini yazabilirsin. Mesajın gizli olarak yalnızca geliştiriciye iletilir.
+    </div>
+    <div class="pill-group" id="suggestCatPills">
+      <div class="pill-choice active" data-cat="Yeni Özellik">✨ Yeni Özellik</div>
+      <div class="pill-choice" data-cat="Tasarım">🎨 Tasarım</div>
+      <div class="pill-choice" data-cat="Hata / Düzeltme">🐞 Hata</div>
+    </div>
+    <input type="text" class="suggest-input" id="inputSuggestName" placeholder="Adın (İsteğe bağlı)">
+    <textarea class="suggest-textarea" id="inputSuggestText" placeholder="Önerini buraya yaz... (Örn: Şu özellik eklenirse çok güzel olur)"></textarea>
+    <div class="suggest-status" id="suggestStatusMsg"></div>
+    <button class="calib-btn active" id="btnSendSuggestion" style="width:100%;padding:11px;font-size:12.5px;">📩 Öneriyi Gönder</button>
+    <div id="devInboxBox" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:bold;color:var(--gold-soft);">🔒 Gelen Öneriler (Sadece Geliştirici)</span>
+        <button class="calib-btn" id="btnRefreshInbox" style="padding:3px 8px;font-size:10px;">↻ Yenile</button>
+      </div>
+      <div id="devInboxList" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:11px;"></div>
+    </div>
+  </div>
+
+  <div class="overlay-backdrop" id="overlay"></div>
+
+</div>
+
+<script>
+  const CLOUDFLARE_URL = "https://rough-hat-9a3b.aa7123abdul.workers.dev/";
+
+  const TURKISH_SURAHS = ["","Fâtiha","Bakara","Âl-i İmrân","Nisâ","Mâide","En'âm","A'râf","Enfâl","Tevbe","Yûnus","Hûd","Yûsuf","Ra'd","İbrâhîm","Hicr","Nahl","İsrâ","Kehf","Meryem","Tâhâ","Enbiyâ","Hac","Mü'minûn","Nûr","Furkân","Şuarâ","Neml","Kasas","Ankebût","Rûm","Lokmân","Secde","Ahzâb","Sebe'","Fâtır","Yâsîn","Sâffât","Sâd","Zümer","Mü'min","Fussilet","Şûrâ","Zuhruf","Duhân","Câsiye","Ahkâf","Muhammed","Fetih","Hucurât","Kâf","Zâriyât","Tûr","Necm","Kamer","Rahmân","Vâkıa","Hadîd","Mücâdele","Haşr","Mümtehine","Saf","Cuma","Münâfikûn","Tegâbün","Talâk","Tahrîm","Mülk","Kalem","Hâkka","Meâric","Nûh","Cin","Müzzemmil","Müddessir","Kıyâme","İnsân","Mürselât","Nebe'","Nâziât","Abese","Tekvîr","İnfitâr","Mutaffifîn","İnşikâk","Bürûc","Târık","A'lâ","Gâşiye","Fecr","Beled","Şems","Leyl","Duhâ","İnşirâh","Tîn","Alak","Kadir","Beyyine","Zilzâl","Âdiyât","Kâria","Tekâsür","Asr","Hümeze","Fîl","Kureyş","Mâûn","Kevser","Kâfirûn","Nasr","Tebbet","İhlâs","Felak","Nâs"];
+  const SAJDA_AYAHS = new Set([
+    '7:206','13:15','16:50','17:109','19:58','22:18','25:60',
+    '27:26','32:15','38:24','41:38','53:62','84:21','96:19'
+  ]);
+  function isSajdaAyah(ayah) {
+    if (!ayah || !ayah.surah) return false;
+    return SAJDA_AYAHS.has(`${ayah.surah.number}:${ayah.numberInSurah}`);
+  }
+  const SURAH_START_PAGES = [0,1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+
+  const RECITERS = {
+    'ishak_danis': { id: 'ishak_danis', name: 'İshak Danış', cat: 'tr', badge: 'DİYANET / TÜRKİYE KIRAATİ', getUrl: (s, a) => `${CLOUDFLARE_URL}${String(s).padStart(3,'0')}_${String(a).padStart(3,'0')}.mp3` },
+    'davut_kaya': { id: 'davut_kaya', name: 'Davut Kaya', cat: 'tr', badge: 'DİYANET RADYO / HACI BAYRAM', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'abdullah_altun': { id: 'abdullah_altun', name: 'Hafız Abdullah Altun', cat: 'tr', badge: 'İSTANBUL EKOLÜ / TERTİL', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'tayyar_altikulac': { id: 'tayyar_altikulac', name: 'Dr. Tayyar Altıkulaç', cat: 'tr', badge: 'ESKİ DİYANET İŞLERİ BAŞKANI', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'yasser_dossari': { id: 'yasser_dossari', name: 'Yasser Al-Dosari', cat: 'ar', badge: 'MESCİD-İ HARAM / KÂBE İMAMI', getUrl: (s, a) => `https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'maher_muaiqly': { id: 'maher_muaiqly', name: 'Maher Al-Muaiqly', cat: 'ar', badge: 'MESCİD-İ HARAM / KÂBE İMAMI', getUrl: (s, a) => `https://everyayah.com/data/MaherAlMuaiqly128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'luhaidan': { id: 'luhaidan', name: 'Muhammad Al-Luhaidan', cat: 'ar', badge: 'RİYAD / HUŞÛ & TİLAVET', getUrl: (s, a) => `https://everyayah.com/data/Al-Luhaidan_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'al_husary': { id: 'al_husary', name: 'Mahmoud Khalil Al-Husary', cat: 'ar', badge: 'MISIR / TECVİD & TALİM', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'mishary': { id: 'mishary', name: 'Mishary Rashid Alafasy', cat: 'ar', badge: 'KUVEYT / SERİ MUKABELE', getUrl: (s, a) => `https://everyayah.com/data/Alafasy_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'minshawy': { id: 'minshawy', name: 'Muhammed Sıddık El-Minşavi', cat: 'ar', badge: 'MISIR / HUŞU & TERTİL', getUrl: (s, a) => `https://everyayah.com/data/Minshawy_Murattal_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'abdulbasit': { id: 'abdulbasit', name: 'Abdulbaset Abdussamed', cat: 'ar', badge: 'MISIR / KLASİK MURATTAL', getUrl: (s, a) => `https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'ghamadi': { id: 'ghamadi', name: 'Saad Al-Ghamdi', cat: 'ar', badge: 'MEDİNE / AKICI OKUYUŞ', getUrl: (s, a) => `https://everyayah.com/data/Ghamadi_40kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` }
+  };
+
+  const DAILY_HADITHS = [
+    { text: "Sizin en hayırlınız, Kur'an'ı öğrenen ve öğretendir.", source: "(Buhârî, Fezâilü'l-Kur'ân, 21)" },
+    { text: "Kur'an'ı maharetle okuyan kimse, şerefli ve itaatkâr meleklerle beraberdir.", source: "(Buhârî, Tevhîd, 52; Müslim, 244)" },
+    { text: "Kalbinde Kur'an'dan hiçbir şey bulunmayan kimse, harap bir ev gibidir.", source: "(Tirmizî, 18)" },
+    { text: "Kur'an okuyunuz. Çünkü o, kıyamet gününde şefaatçi olarak gelecektir.", source: "(Müslim, 252)" },
+    { text: "Kim Allah'ın Kitabı'ndan bir harf okursa, onun için bir sevap vardır ve on katıyla mükâfatlandırılır.", source: "(Tirmizî, 16)" }
+  ];
+
+  const TURKEY_IL_ILCE = {
+    "Adana": ["Aladağ","Ceyhan","Çukurova","Kozan","Seyhan","Yüreğir"],
+    "Ankara": ["Altındağ","Çankaya","Keçiören","Mamak","Sincan","Yenimahalle"],
+    "Antalya": ["Alanya","Kepez","Konyaaltı","Manavgat","Muratpaşa"],
+    "Bursa": ["İnegöl","Nilüfer","Osmangazi","Yıldırım"],
+    "Diyarbakır": ["Bağlar","Kayapınar","Sur","Yenişehir"],
+    "İstanbul": ["Bahçelievler","Bakırköy","Beşiktaş","Beyoğlu","Fatih","Kadıköy","Kartal","Maltepe","Pendik","Şişli","Üsküdar"],
+    "İzmir": ["Bornova","Buca","Karşıyaka","Konak","Menemen"],
+    "Konya": ["Ahırlı","Akören","Akşehir","Altınekin","Beyşehir","Bozkır","Cihanbeyli","Çeltik","Çumra","Derbent","Derebucak","Doğanhisar","Emirgazi","Ereğli","Güneysınır","Hadim","Halkapınar","Hüyük","Ilgın","Kadınhanı","Karapınar","Karatay","Kulu","Meram","Sarayönü","Selçuklu","Seydişehir","Taşkent","Tuzlukçu","Yalıhüyük","Yunak"],
+    "Trabzon": ["Akçaabat","Araklı","Ortahisar","Sürmene"]
+  };
+
+  const state = {
+    currentPage: 1, currentAyahIdx: 0, ayahs: [], isPlaying: false, speed: 1.0, diyanetOffset: true,
+    reciter: localStorage.getItem('hafizlik_reciter') || 'ishak_danis',
+    province: localStorage.getItem('hafizlik_province') || 'Konya',
+    district: localStorage.getItem('hafizlik_district') || 'Selçuklu',
+    prayerTimings: null, userCoords: { lat: 37.8746, lon: 32.4932 }, qiblaBearing: 152,
+    compassFlipped: localStorage.getItem('hafizlik_compass_flipped') === 'true',
+    rangeSurah: 1, rangeStart: 1, rangeEnd: 7, rangeAyahs: [], userAudioBlob: null, mistakeCount: 1
+  };
+
+  const repeatEngine = { ayahRepeatLimit: 1, ayahPlayedTimes: 0, pageRepeatActive: false, surahListenMode: "off", rangeRepeatActive: false, rangeStartIdx: 0, rangeEndIdx: 0 };
+
+  const audio = document.getElementById('player');
+  const preloader = document.getElementById('preloader');
+  const btnPlay = document.getElementById('btnPlay');
+  const audioStatus = document.getElementById('audioStatus');
+  const audioReciterName = document.getElementById('audioReciterName');
+  const quranText = document.getElementById('quranText');
+
+  const homeScreen = document.getElementById('homeScreen');
+  const quranScreen = document.getElementById('quranScreen');
+  const ezberScreen = document.getElementById('ezberScreen');
+  const prayerScreen = document.getElementById('prayerScreen');
+  const qiblaScreen = document.getElementById('qiblaScreen');
+  const searchScreen = document.getElementById('searchScreen');
+  const teyitScreen = document.getElementById('teyitScreen');
+
+  function switchScreen(target, push = true) {
+    if (target !== homeScreen && push) history.pushState({ screen: target.id }, '');
+    [homeScreen, quranScreen, ezberScreen, prayerScreen, qiblaScreen, searchScreen, teyitScreen].forEach(s => { if (s) s.classList.remove('active'); });
+    target.classList.add('active');
+  }
+
+  window.addEventListener('popstate', () => {
+    if (overlay.classList.contains('active')) { closeAllModals(); return; }
+    const qLayer = document.getElementById('quranLayer');
+    if (qLayer && qLayer.classList.contains('fullscreen-mode')) { qLayer.classList.remove('fullscreen-mode'); return; }
+    if (!homeScreen.classList.contains('active')) {
+      pauseAudio(); stopQiblaCompass(); stopUserRecording(); if (typeof stopVoiceSearch === 'function') stopVoiceSearch();
+      switchScreen(homeScreen, false);
+    }
+  });
+
+  document.getElementById('btnQuran').onclick = () => { switchScreen(quranScreen); loadPage(state.currentPage); };
+  document.getElementById('btnEzber').onclick = () => { switchScreen(ezberScreen); renderEzberDashboard(); };
+  document.getElementById('btnPrayer').onclick = () => { switchScreen(prayerScreen); initPrayerScreen(); };
+  document.getElementById('btnQibla').onclick = () => { switchScreen(qiblaScreen); initQiblaCompass(); };
+  document.getElementById('btnSearch').onclick = () => { switchScreen(searchScreen); };
+  document.getElementById('btnTeyit').onclick = () => { switchScreen(teyitScreen); initTeyitScreen(); };
+
+  document.getElementById('btnBack').onclick = () => { pauseAudio(); switchScreen(homeScreen, false); history.back(); };
+  document.getElementById('btnBackEzber').onclick = () => { switchScreen(homeScreen, false); history.back(); };
+  document.getElementById('btnBackPrayer').onclick = () => { switchScreen(homeScreen, false); history.back(); };
+  document.getElementById('btnBackQibla').onclick = () => { stopQiblaCompass(); switchScreen(homeScreen, false); history.back(); };
+  document.getElementById('btnBackSearch').onclick = () => { if (typeof stopVoiceSearch === 'function') stopVoiceSearch(); switchScreen(homeScreen, false); history.back(); };
+  document.getElementById('btnBackTeyit').onclick = () => { stopUserRecording(); switchScreen(homeScreen, false); history.back(); };
+
+  async function loadPage(pageNumber, targetAyahNumber = null, targetSurahNumber = null) {
+    pauseAudio(); state.currentAyahIdx = 0; repeatEngine.ayahPlayedTimes = 0;
+    quranText.innerHTML = '<div style="text-align:center;margin-top:40px;color:var(--gold-soft);">Sayfa yükleniyor...</div>';
+    let apiPage = pageNumber;
+    if (state.diyanetOffset && pageNumber > 1 && pageNumber < 604) apiPage = pageNumber + 1;
+
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/page/${apiPage}/quran-uthmani`);
+      const data = await res.json();
+      state.ayahs = data.data.ayahs;
+      renderQuranPage(state.ayahs, targetAyahNumber, targetSurahNumber);
+      const headerAyah = (targetSurahNumber && state.ayahs.find(a => a.surah.number === targetSurahNumber)) || state.ayahs[0];
+      updateHeader(headerAyah);
+      populateRangeDropdowns();
+    } catch (e) { quranText.innerHTML = "Bağlantı hatası."; }
+  }
+
+  const sajdaCenterLogo = document.getElementById('sajdaCenterLogo');
+
+  function showSajdaLogo() {
+    if (!sajdaCenterLogo) return;
+    sajdaCenterLogo.classList.remove('animate');
+    void sajdaCenterLogo.offsetWidth;
+    sajdaCenterLogo.classList.add('animate');
+  }
+
+  function renderQuranPage(ayahs, targetAyahNumber = null, targetSurahNumber = null) {
+    quranText.innerHTML = '';
+    let currentSurah = null;
+    let firstSajdaAyah = null;
+    if (sajdaCenterLogo) sajdaCenterLogo.classList.remove('animate');
+
+    ayahs.forEach((ayah, index) => {
+      if (currentSurah !== ayah.surah.number) {
+        currentSurah = ayah.surah.number;
+        const sName = TURKISH_SURAHS[ayah.surah.number] || ayah.surah.name;
+        const surahHeader = document.createElement('div');
+        surahHeader.className = 'surah-header-box';
+        surahHeader.innerText = `${ayah.surah.number}. ${sName} Suresi`;
+        quranText.appendChild(surahHeader);
+
+        if (ayah.surah.number !== 1 && ayah.surah.number !== 9 && ayah.numberInSurah === 1) {
+          const bismillah = document.createElement('div');
+          bismillah.className = 'bismillah-block';
+          bismillah.innerText = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+          quranText.appendChild(bismillah);
+        }
+      }
+
+      let ayahText = ayah.text;
+      if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+        ayahText = ayahText.replace('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', '').trim();
+      }
+
+      const words = ayahText.trim().split(/\s+/);
+      const leadCount = words.length <= 2 ? 1 : (words.length <= 4 ? 2 : 3);
+      const leadWord = words.slice(0, leadCount).join(' ');
+      const restWords = words.slice(leadCount).join(' ');
+      const ayahSpan = document.createElement('span');
+      ayahSpan.className = 'ayah-span';
+      ayahSpan.id = `ayah-${index}`;
+      const sajdaHere = isSajdaAyah(ayah);
+      if (sajdaHere && !firstSajdaAyah) firstSajdaAyah = ayah;
+      ayahSpan.innerHTML = `<span class="ayah-lead">${leadWord}</span>${restWords ? ' <span class="ayah-rest">' + restWords + '</span>' : ''} ${sajdaHere ? '<span style="color:var(--gold-soft);margin:0 2px;">۩</span>' : ''}<span class="aya-end">۝${ayah.numberInSurah}</span> `;
+      ayahSpan.onclick = () => {
+        if (state.hideMode && !ayahSpan.classList.contains('revealed')) {
+          ayahSpan.classList.add('revealed');
+          return;
+        }
+        state.currentAyahIdx = index; repeatEngine.ayahPlayedTimes = 0; playAyah(index);
+      };
+      quranText.appendChild(ayahSpan);
+
+      if (targetAyahNumber && ayah.numberInSurah === targetAyahNumber && (!targetSurahNumber || ayah.surah.number === targetSurahNumber)) {
+        state.currentAyahIdx = index;
+        setTimeout(() => {
+          ayahSpan.classList.add('playing');
+          ayahSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+      }
+    });
+
+    document.getElementById('lblSayfa').innerText = state.currentPage;
+    highlightRangeInText();
+    if (firstSajdaAyah) {
+      setTimeout(() => showSajdaLogo(), 80);
+    }
+  }
+
+  function updateHeader(firstAyah) {
+    document.getElementById('lblSure').innerText = TURKISH_SURAHS[firstAyah.surah.number] || '';
+    document.getElementById('lblAyet').innerText = firstAyah.numberInSurah;
+    document.getElementById('lblCuz').innerText = firstAyah.juz;
+  }
+
+  function playAyah(idx) {
+    const ayah = state.ayahs[idx];
+    const reciterObj = RECITERS[state.reciter] || RECITERS['ishak_danis'];
+    const sesUrl = reciterObj.getUrl(ayah.surah.number, ayah.numberInSurah);
+
+    document.querySelectorAll('.ayah-span').forEach(el => el.classList.remove('playing'));
+    const activeSpan = document.getElementById(`ayah-${idx}`);
+    if (activeSpan) {
+      activeSpan.classList.add('playing');
+      activeSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    document.getElementById('lblSure').innerText = TURKISH_SURAHS[ayah.surah.number] || '';
+    document.getElementById('lblAyet').innerText = ayah.numberInSurah;
+    document.getElementById('lblCuz').innerText = ayah.juz;
+    audioReciterName.innerText = reciterObj.name;
+    
+    let repeatInfo = "";
+    if (repeatEngine.ayahRepeatLimit > 1) repeatInfo = ` [Tekrar: ${repeatEngine.ayahPlayedTimes + 1}/${repeatEngine.ayahRepeatLimit === 999 ? '∞' : repeatEngine.ayahRepeatLimit}]`;
+    else if (repeatEngine.rangeRepeatActive) repeatInfo = " [Aralık]";
+    else if (repeatEngine.surahListenMode === "once") repeatInfo = " [Sure]";
+    else if (repeatEngine.surahListenMode === "loop") repeatInfo = " [Sure ∞]";
+    else if (repeatEngine.pageRepeatActive) repeatInfo = " [Sayfa]";
+
+    audio.src = sesUrl;
+    audio.playbackRate = state.speed;
+
+    audio.play().then(() => {
+      state.isPlaying = true; btnPlay.innerText = '⏸';
+      const sName = TURKISH_SURAHS[ayah.surah.number];
+      audioStatus.innerText = `Okunuyor: ${sName} / ${ayah.numberInSurah}. Ayet${repeatInfo}`;
+      preloadNext(idx + 1);
+    }).catch(() => { audioStatus.innerText = "Yüklenemedi, tekrar dokunun."; });
+  }
+
+  function preloadNext(nextIdx) {
+    if (nextIdx < state.ayahs.length) {
+      const nextAyah = state.ayahs[nextIdx];
+      const reciterObj = RECITERS[state.reciter] || RECITERS['ishak_danis'];
+      preloader.src = reciterObj.getUrl(nextAyah.surah.number, nextAyah.numberInSurah);
+    }
+  }
+
+  function pauseAudio() { audio.pause(); state.isPlaying = false; btnPlay.innerText = '▶'; audioStatus.innerText = 'Duraklatıldı'; }
+
+  audio.onended = () => {
+    repeatEngine.ayahPlayedTimes++;
+    if (repeatEngine.ayahPlayedTimes < repeatEngine.ayahRepeatLimit) { playAyah(state.currentAyahIdx); return; }
+    repeatEngine.ayahPlayedTimes = 0;
+
+    if (repeatEngine.rangeRepeatActive) {
+      if (state.currentAyahIdx < repeatEngine.rangeEndIdx) { state.currentAyahIdx++; playAyah(state.currentAyahIdx); }
+      else { state.currentAyahIdx = repeatEngine.rangeStartIdx; playAyah(state.currentAyahIdx); }
+      return;
+    }
+
+    const curAyah = state.ayahs[state.currentAyahIdx];
+    const curSurahNum = curAyah ? curAyah.surah.number : 1;
+
+    if (repeatEngine.surahListenMode !== "off") {
+      const nextIdx = state.currentAyahIdx + 1;
+      if (nextIdx < state.ayahs.length) {
+        if (state.ayahs[nextIdx].surah.number === curSurahNum) {
+          state.currentAyahIdx = nextIdx;
+          playAyah(nextIdx);
+        } else {
+          if (repeatEngine.surahListenMode === "loop") {
+            const sp = SURAH_START_PAGES[curSurahNum];
+            state.currentPage = sp;
+            loadPage(sp, 1, curSurahNum).then(() => { playAyah(state.currentAyahIdx); });
+          } else {
+            pauseAudio();
+            audioStatus.innerText = `${TURKISH_SURAHS[curSurahNum]} Suresi tamamlandı`;
+          }
+        }
+      } else if (state.currentPage < 604) {
+        const prevPage = state.currentPage;
+        state.currentPage++;
+        loadPage(state.currentPage).then(() => {
+          if (state.ayahs.length && state.ayahs[0].surah.number === curSurahNum) {
+            state.currentAyahIdx = 0;
+            playAyah(0);
+          } else if (repeatEngine.surahListenMode === "loop") {
+            const sp = SURAH_START_PAGES[curSurahNum];
+            state.currentPage = sp;
+            loadPage(sp, 1, curSurahNum).then(() => { playAyah(state.currentAyahIdx); });
+          } else {
+            state.currentPage = prevPage;
+            loadPage(prevPage).then(() => {
+              pauseAudio();
+              audioStatus.innerText = `${TURKISH_SURAHS[curSurahNum]} Suresi tamamlandı`;
+            });
+          }
+        });
+      } else {
+        if (repeatEngine.surahListenMode === "loop") {
+          const sp = SURAH_START_PAGES[curSurahNum];
+          state.currentPage = sp;
+          loadPage(sp, 1, curSurahNum).then(() => { playAyah(state.currentAyahIdx); });
+        } else {
+          pauseAudio();
+          audioStatus.innerText = `${TURKISH_SURAHS[curSurahNum]} Suresi tamamlandı`;
+        }
+      }
+      return;
+    }
+
+    if (state.currentAyahIdx + 1 < state.ayahs.length) { state.currentAyahIdx++; playAyah(state.currentAyahIdx); }
+    else {
+      if (repeatEngine.pageRepeatActive) { state.currentAyahIdx = 0; playAyah(0); }
+      else if (state.currentPage < 604) { state.currentPage++; loadPage(state.currentPage).then(() => { state.currentAyahIdx = 0; playAyah(0); }); }
+    }
+  };
+
+  btnPlay.onclick = () => { if (state.isPlaying) pauseAudio(); else playAyah(state.currentAyahIdx); };
+  document.getElementById('btnNext').onclick = () => { if (state.currentPage < 604) { state.currentPage++; loadPage(state.currentPage); } };
+  document.getElementById('btnPrev').onclick = () => { if (state.currentPage > 1) { state.currentPage--; loadPage(state.currentPage); } };
+  document.getElementById('btnFullscreen').onclick = () => document.getElementById('quranLayer').classList.toggle('fullscreen-mode');
+  const btnHideMode = document.getElementById('btnHideMode');
+  state.hideMode = false;
+  btnHideMode.onclick = () => {
+    state.hideMode = !state.hideMode;
+    btnHideMode.classList.toggle('active', state.hideMode);
+    btnHideMode.innerHTML = state.hideMode ? '🙈 Gizli' : '👁️ Gizle';
+    quranText.classList.toggle('hide-mode', state.hideMode);
+    if (!state.hideMode) document.querySelectorAll('.ayah-span.revealed').forEach(el => el.classList.remove('revealed'));
+  };
+
+  const pagePop = document.getElementById('pagePop');
+  const settingsModal = document.getElementById('settingsModal');
+  const repeatModal = document.getElementById('repeatModal');
+  const overlay = document.getElementById('overlay');
+
+  const homeSettingsModal = document.getElementById('homeSettingsModal'); const suggestionsModal = document.getElementById('suggestionsModal'); function closeAllModals() { pagePop.classList.remove('active'); settingsModal.classList.remove('active'); repeatModal.classList.remove('active'); if (homeSettingsModal) homeSettingsModal.classList.remove('active'); if (suggestionsModal) suggestionsModal.classList.remove('active'); overlay.classList.remove('active'); }
+  const WHEEL_ITEM_H = 36;
+  const pageWheelList = document.getElementById('pageWheelList');
+  const surahWheelList = document.getElementById('surahWheelList');
+  const inputPageNum = document.getElementById('inputPageNum');
+  const inputSurahNum = document.getElementById('inputSurahNum');
+  let wheelBuilt = false;
+  let suppressPageSync = false;
+  let suppressSurahSync = false;
+
+  function buildWheels() {
+    if (wheelBuilt) return;
+    wheelBuilt = true;
+    const pFrag = document.createDocumentFragment();
+    for (let i = 1; i <= 604; i++) {
+      const div = document.createElement('div');
+      div.className = 'wheel-item';
+      div.dataset.val = i;
+      div.textContent = `${i}. Sayfa`;
+      div.onclick = () => scrollWheelTo(pageWheelList, i, true);
+      pFrag.appendChild(div);
+    }
+    pageWheelList.appendChild(pFrag);
+
+    const sFrag = document.createDocumentFragment();
+    for (let s = 1; s <= 114; s++) {
+      const div = document.createElement('div');
+      div.className = 'wheel-item';
+      div.dataset.val = s;
+      div.textContent = `${s}. ${TURKISH_SURAHS[s]}`;
+      div.onclick = () => scrollWheelTo(surahWheelList, s, true);
+      sFrag.appendChild(div);
+    }
+    surahWheelList.appendChild(sFrag);
+  }
+
+  function updateWheel3D(listEl, inputEl, minVal, maxVal, isSurah) {
+    const idx = Math.max(0, Math.min(maxVal - minVal, Math.round(listEl.scrollTop / WHEEL_ITEM_H)));
+    const val = minVal + idx;
+    const items = listEl.children;
+    const start = Math.max(0, idx - 4);
+    const end = Math.min(items.length - 1, idx + 4);
+    for (let i = start; i <= end; i++) {
+      const dist = i - idx;
+      const absD = Math.abs(dist);
+      const el = items[i];
+      if (absD === 0) {
+        el.classList.add('selected');
+        el.style.transform = 'scale(1.06) rotateX(0deg)';
+        el.style.opacity = '1';
+      } else {
+        el.classList.remove('selected');
+        const scale = Math.max(0.76, 1 - absD * 0.08);
+        const angle = dist * -20;
+        const op = Math.max(0.22, 0.85 - absD * 0.22);
+        el.style.transform = `scale(${scale}) rotateX(${angle}deg)`;
+        el.style.opacity = String(op);
+      }
+    }
+    if (isSurah) {
+      if (!suppressSurahSync && document.activeElement !== inputEl) inputEl.value = val;
+    } else {
+      if (!suppressPageSync && document.activeElement !== inputEl) inputEl.value = val;
+    }
+  }
+
+  function scrollWheelTo(listEl, val, smooth = false) {
+    const targetTop = (val - 1) * WHEEL_ITEM_H;
+    listEl.scrollTo({ top: targetTop, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  let pRaf = null;
+  pageWheelList.addEventListener('scroll', () => {
+    if (pRaf) cancelAnimationFrame(pRaf);
+    pRaf = requestAnimationFrame(() => updateWheel3D(pageWheelList, inputPageNum, 1, 604, false));
+  }, { passive: true });
+
+  let sRaf = null;
+  surahWheelList.addEventListener('scroll', () => {
+    if (sRaf) cancelAnimationFrame(sRaf);
+    sRaf = requestAnimationFrame(() => updateWheel3D(surahWheelList, inputSurahNum, 1, 114, true));
+  }, { passive: true });
+
+  let pageSyncTimer = null;
+  let surahSyncTimer = null;
+
+  ['touchstart', 'mousedown', 'wheel'].forEach(ev => {
+    pageWheelList.addEventListener(ev, () => {
+      suppressPageSync = false;
+      if (document.activeElement === inputPageNum) inputPageNum.blur();
+    }, { passive: true });
+    surahWheelList.addEventListener(ev, () => {
+      suppressSurahSync = false;
+      if (document.activeElement === inputSurahNum) inputSurahNum.blur();
+    }, { passive: true });
+  });
+
+  inputPageNum.addEventListener('input', () => {
+    const p = parseInt(inputPageNum.value, 10);
+    if (p >= 1 && p <= 604) {
+      suppressPageSync = true;
+      if (pageSyncTimer) clearTimeout(pageSyncTimer);
+      scrollWheelTo(pageWheelList, p, false);
+      pageSyncTimer = setTimeout(() => { suppressPageSync = false; }, 300);
+    }
+  });
+
+  inputSurahNum.addEventListener('input', () => {
+    const s = parseInt(inputSurahNum.value, 10);
+    if (s >= 1 && s <= 114) {
+      suppressSurahSync = true;
+      if (surahSyncTimer) clearTimeout(surahSyncTimer);
+      scrollWheelTo(surahWheelList, s, false);
+      surahSyncTimer = setTimeout(() => { suppressSurahSync = false; }, 300);
+    }
+  });
+
+  document.getElementById('btnOpenPagePop').onclick = () => {
+    buildWheels();
+    overlay.classList.add('active');
+    pagePop.classList.add('active');
+    const curPage = Math.max(1, Math.min(604, state.currentPage || 1));
+    const curSurah = (state.ayahs && state.ayahs[state.currentAyahIdx || 0] && state.ayahs[state.currentAyahIdx || 0].surah.number) || 1;
+    inputPageNum.value = curPage;
+    inputSurahNum.value = curSurah;
+    requestAnimationFrame(() => {
+      scrollWheelTo(pageWheelList, curPage, false);
+      scrollWheelTo(surahWheelList, curSurah, false);
+      updateWheel3D(pageWheelList, inputPageNum, 1, 604, false);
+      updateWheel3D(surahWheelList, inputSurahNum, 1, 114, true);
+    });
+  };
+  document.getElementById('btnSettings').onclick = () => { renderReciterLists(); overlay.classList.add('active'); settingsModal.classList.add('active'); };
+  document.getElementById('btnOpenRepeatModal').onclick = () => { overlay.classList.add('active'); repeatModal.classList.add('active'); };
+  overlay.onclick = closeAllModals;
+  document.querySelectorAll('.btn-close').forEach(b => b.onclick = closeAllModals);
+
+  function goToInputPage() {
+    const p = parseInt(inputPageNum.value);
+    if (p >= 1 && p <= 604) { state.currentPage = p; loadPage(p); closeAllModals(); }
+  }
+  function goToInputSurah() {
+    const s = parseInt(inputSurahNum.value);
+    if (s >= 1 && s <= 114) {
+      const p = SURAH_START_PAGES[s];
+      state.currentPage = p;
+      loadPage(p, 1, s);
+      closeAllModals();
+    }
+  }
+  document.getElementById('btnGoToPage').onclick = goToInputPage;
+  document.getElementById('btnGoToSurah').onclick = goToInputSurah;
+  inputPageNum.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToInputPage(); });
+  inputSurahNum.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToInputSurah(); });
+
+  const btnCalib = document.getElementById('btnDiyanetOffset');
+  btnCalib.onclick = () => {
+    state.diyanetOffset = !state.diyanetOffset;
+    btnCalib.classList.toggle('active', state.diyanetOffset);
+    btnCalib.innerText = state.diyanetOffset ? 'Aktif (+1 Sayfa)' : 'Pasif (Standart)';
+    loadPage(state.currentPage);
+  };
+
+  const speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0];
+  const speedSliderEl = document.getElementById('speedSlider');
+  const speedTickEls = document.querySelectorAll('#speedTicks span');
+
+  function applySpeedIdx(idx) {
+    state.speed = speeds[idx];
+    document.getElementById('speedValueLabel').innerText = state.speed + 'x';
+    audio.playbackRate = state.speed;
+    speedTickEls.forEach((tick, i) => tick.classList.toggle('active', i === idx));
+  }
+
+  speedSliderEl.oninput = (e) => {
+    const idx = Math.max(0, Math.min(speeds.length - 1, Math.round(parseFloat(e.target.value))));
+    applySpeedIdx(idx);
+  };
+  speedSliderEl.onchange = (e) => {
+    const idx = Math.max(0, Math.min(speeds.length - 1, Math.round(parseFloat(e.target.value))));
+    e.target.value = idx;
+    applySpeedIdx(idx);
+  };
+  speedTickEls.forEach((tick, i) => {
+    tick.style.cursor = 'pointer';
+    tick.onclick = () => { speedSliderEl.value = i; applySpeedIdx(i); };
+  });
+
+  document.querySelectorAll('.font-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      quranText.className = 'quran-page ' + btn.dataset.font;
+    };
+  });
+
+  function renderReciterLists() {
+    const listTR = document.getElementById('reciterListTR');
+    const listAR = document.getElementById('reciterListAR');
+    listTR.innerHTML = ''; listAR.innerHTML = '';
+
+    Object.keys(RECITERS).forEach(key => {
+      const r = RECITERS[key];
+      const item = document.createElement('div');
+      item.className = `reciter-item ${state.reciter === key ? 'selected' : ''}`;
+      item.innerHTML = `<div><div class="reciter-name">${r.name}</div><div class="reciter-badge ${r.cat === 'tr' ? 'tr' : ''}">${r.badge}</div></div><div style="color:var(--gold-soft);font-weight:bold;">${state.reciter === key ? '✓' : ''}</div>`;
+      item.onclick = () => {
+        state.reciter = key; localStorage.setItem('hafizlik_reciter', key);
+        audioReciterName.innerText = r.name; renderReciterLists();
+        if (state.isPlaying) playAyah(state.currentAyahIdx);
+      };
+      if (r.cat === 'tr') listTR.appendChild(item); else listAR.appendChild(item);
+    });
+  }
+
+  // TEKRAR
+  const ayahRepeatPills = document.querySelectorAll('#ayahRepeatPills .pill-choice');
+  const lblAyahRepeat = document.getElementById('lblAyahRepeatState');
+  const repeatBadge = document.getElementById('repeatActiveBadge');
+
+  ayahRepeatPills.forEach(pill => {
+    pill.onclick = () => {
+      ayahRepeatPills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      const count = parseInt(pill.dataset.count);
+      repeatEngine.ayahRepeatLimit = count; repeatEngine.ayahPlayedTimes = 0;
+      lblAyahRepeat.innerText = count === 1 ? '1x (Normal)' : (count === 999 ? 'Sonsuz (∞)' : `${count} Defa`);
+      updateRepeatButtonBadge();
+    };
+  });
+
+  const surahListenPills = document.querySelectorAll('#surahListenPills .pill-choice');
+  const lblSurahListen = document.getElementById('lblSurahListenState');
+
+  function setSurahListenMode(mode) {
+    repeatEngine.surahListenMode = mode;
+    surahListenPills.forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
+    lblSurahListen.innerText = mode === 'off' ? 'Kapalı' : (mode === 'once' ? '1x (Bitince Dur)' : 'Döngü (∞)');
+    if (mode !== 'off' && repeatEngine.pageRepeatActive) {
+      repeatEngine.pageRepeatActive = false;
+      btnPageRepeat.classList.remove('active');
+      btnPageRepeat.innerText = 'Kapalı';
+    }
+    updateRepeatButtonBadge();
+  }
+
+  surahListenPills.forEach(pill => {
+    pill.onclick = () => setSurahListenMode(pill.dataset.mode);
+  });
+
+  document.getElementById('btnPlaySurahFromStart').onclick = () => {
+    const curAyah = state.ayahs && state.ayahs[state.currentAyahIdx || 0];
+    const sNum = curAyah ? curAyah.surah.number : 1;
+    if (repeatEngine.surahListenMode === 'off') setSurahListenMode('once');
+    const sp = SURAH_START_PAGES[sNum];
+    state.currentPage = sp;
+    closeAllModals();
+    loadPage(sp, 1, sNum).then(() => { playAyah(state.currentAyahIdx); });
+  };
+
+  const btnPageRepeat = document.getElementById('btnTogglePageRepeat');
+  btnPageRepeat.onclick = () => {
+    repeatEngine.pageRepeatActive = !repeatEngine.pageRepeatActive;
+    btnPageRepeat.classList.toggle('active', repeatEngine.pageRepeatActive);
+    btnPageRepeat.innerText = repeatEngine.pageRepeatActive ? 'Aktif (Döngüde)' : 'Kapalı';
+    if (repeatEngine.pageRepeatActive && repeatEngine.surahListenMode !== 'off') {
+      setSurahListenMode('off');
+    }
+    updateRepeatButtonBadge();
+  };
+
+  const btnRangeRepeat = document.getElementById('btnToggleRangeRepeat');
+  const rangeRow = document.getElementById('rangeSelectRow');
+  const selStart = document.getElementById('selRangeStart');
+  const selEnd = document.getElementById('selRangeEnd');
+
+  btnRangeRepeat.onclick = () => {
+    repeatEngine.rangeRepeatActive = !repeatEngine.rangeRepeatActive;
+    btnRangeRepeat.classList.toggle('active', repeatEngine.rangeRepeatActive);
+    btnRangeRepeat.innerText = repeatEngine.rangeRepeatActive ? 'Aktif' : 'Kapalı';
+    rangeRow.style.opacity = repeatEngine.rangeRepeatActive ? '1' : '0.5';
+    rangeRow.style.pointerEvents = repeatEngine.rangeRepeatActive ? 'auto' : 'none';
+    updateRangeIndices(); highlightRangeInText(); updateRepeatButtonBadge();
+  };
+
+  selStart.onchange = () => { updateRangeIndices(); highlightRangeInText(); };
+  selEnd.onchange = () => { updateRangeIndices(); highlightRangeInText(); };
+
+  function populateRangeDropdowns() {
+    selStart.innerHTML = ''; selEnd.innerHTML = '';
+    state.ayahs.forEach((ayah, idx) => {
+      selStart.appendChild(new Option(`${ayah.numberInSurah}. Ayet`, idx));
+      selEnd.appendChild(new Option(`${ayah.numberInSurah}. Ayet`, idx));
+    });
+    selEnd.value = state.ayahs.length - 1;
+    updateRangeIndices();
+  }
+
+  function updateRangeIndices() {
+    let s = parseInt(selStart.value) || 0, e = parseInt(selEnd.value) || 0;
+    if (s > e) { e = s; selEnd.value = e; }
+    repeatEngine.rangeStartIdx = s; repeatEngine.rangeEndIdx = e;
+  }
+
+  function highlightRangeInText() {
+    document.querySelectorAll('.ayah-span').forEach((span, idx) => {
+      if (repeatEngine.rangeRepeatActive && idx >= repeatEngine.rangeStartIdx && idx <= repeatEngine.rangeEndIdx) span.classList.add('in-range');
+      else span.classList.remove('in-range');
+    });
+  }
+
+  function updateRepeatButtonBadge() {
+    const btn = document.getElementById('btnOpenRepeatModal');
+    let hasActive = false;
+    if (repeatEngine.ayahRepeatLimit > 1) { repeatBadge.innerText = repeatEngine.ayahRepeatLimit === 999 ? '∞' : `${repeatEngine.ayahRepeatLimit}x`; hasActive = true; }
+    else if (repeatEngine.rangeRepeatActive) { repeatBadge.innerText = 'A-B'; hasActive = true; }
+    else if (repeatEngine.surahListenMode === 'once') { repeatBadge.innerText = 'Sure'; hasActive = true; }
+    else if (repeatEngine.surahListenMode === 'loop') { repeatBadge.innerText = 'Sure ∞'; hasActive = true; }
+    else if (repeatEngine.pageRepeatActive) { repeatBadge.innerText = 'Sayfa'; hasActive = true; }
+    repeatBadge.style.display = hasActive ? 'block' : 'none'; btn.classList.toggle('active', hasActive);
+  }
+
+  // EZBERİM DASHBOARD (SAYFA SAYFA + CÜZ BAZLI PRATİK TAKİP)
+  function getJuzPageRange(juz) {
+    if (juz === 1) return [1, 21];
+    if (juz === 30) return [582, 604];
+    const start = 22 + (juz - 2) * 20;
+    return [start, start + 19];
+  }
+  function getJuzOfPage(page) {
+    if (page <= 21) return 1;
+    if (page >= 582) return 30;
+    return Math.floor((page - 22) / 20) + 2;
+  }
+
+  let pageStatus = JSON.parse(localStorage.getItem('hafizlik_page_status') || '{}');
+  // Eski cüz kaydı varsa otomatik sayfalara aktar
+  (function migrateOldJuz() {
+    if (localStorage.getItem('hafizlik_page_migrated')) return;
+    const oldJuz = JSON.parse(localStorage.getItem('hafizlik_juz_status') || '{}');
+    let changed = false;
+    for (let j = 1; j <= 30; j++) {
+      if (oldJuz[j] === 2 || oldJuz[j] === 1) {
+        const [s, e] = getJuzPageRange(j);
+        for (let p = s; p <= e; p++) {
+          if (!pageStatus[p]) { pageStatus[p] = oldJuz[j]; changed = true; }
+        }
+      }
+    }
+    if (changed) localStorage.setItem('hafizlik_page_status', JSON.stringify(pageStatus));
+    localStorage.setItem('hafizlik_page_migrated', '1');
+  })();
+
+  let selectedEzberJuz = getJuzOfPage(state.currentPage || 1);
+  let nextDailyPage = 1;
+
+  function savePageStatus() {
+    localStorage.setItem('hafizlik_page_status', JSON.stringify(pageStatus));
+  }
+
+  function renderEzberDashboard() {
+    let totalDone = 0, totalOngoing = 0;
+    nextDailyPage = 604;
+    let foundNext = false;
+    for (let p = 1; p <= 604; p++) {
+      const st = pageStatus[p] || 0;
+      if (st === 2) totalDone++;
+      else {
+        if (st === 1) totalOngoing++;
+        if (!foundNext) { nextDailyPage = p; foundNext = true; }
+      }
+    }
+
+    // Seçili cüzün sayfalarını çiz
+    const [jStart, jEnd] = getJuzPageRange(selectedEzberJuz);
+    document.getElementById('lblSelectedJuzTitle').innerText = `${selectedEzberJuz}. CÜZ SAYFALARI (${jStart} - ${jEnd})`;
+    const pageGrid = document.getElementById('pageStatusGrid');
+    pageGrid.innerHTML = '';
+    for (let p = jStart; p <= jEnd; p++) {
+      const st = pageStatus[p] || 0;
+      const cell = document.createElement('div');
+      cell.className = `page-pill ${st === 2 ? 'done' : st === 1 ? 'ongoing' : ''}`;
+      cell.innerHTML = `<div style="font-size:11.5px;font-weight:bold;color:var(--ink);">${p}</div><div style="font-size:9px;">${st === 2 ? '✅' : st === 1 ? '⏳' : '○'}</div>`;
+      cell.onclick = () => {
+        pageStatus[p] = ((pageStatus[p] || 0) + 1) % 3;
+        if (pageStatus[p] === 0) delete pageStatus[p];
+        savePageStatus();
+        renderEzberDashboard();
+      };
+      pageGrid.appendChild(cell);
+    }
+
+    // 30 cüz özet kartlarını çiz
+    const container = document.getElementById('juzGrid');
+    container.innerHTML = '';
+    let completedJuzCount = 0;
+    for (let j = 1; j <= 30; j++) {
+      const [s, e] = getJuzPageRange(j);
+      const totalInJuz = e - s + 1;
+      let doneInJuz = 0, ongoingInJuz = 0;
+      for (let p = s; p <= e; p++) {
+        if (pageStatus[p] === 2) doneInJuz++;
+        else if (pageStatus[p] === 1) ongoingInJuz++;
+      }
+      const isDone = doneInJuz === totalInJuz;
+      const isOngoing = !isDone && (doneInJuz > 0 || ongoingInJuz > 0);
+      if (isDone) completedJuzCount++;
+
+      const pill = document.createElement('div');
+      pill.className = `juz-pill ${isDone ? 'done' : isOngoing ? 'ongoing' : ''} ${j === selectedEzberJuz ? 'selected-juz' : ''}`;
+      pill.innerHTML = `<div style="font-size:11px;font-weight:bold;color:var(--ink);">${j}. Cüz</div><div style="font-size:8.5px;margin-top:2px;color:var(--ink-dim);">${doneInJuz}/${totalInJuz} ${isDone ? '✅' : isOngoing ? '⏳' : ''}</div>`;
+      pill.onclick = () => {
+        selectedEzberJuz = j;
+        renderEzberDashboard();
+      };
+      container.appendChild(pill);
+    }
+
+    const percent = Math.round((totalDone / 604) * 100);
+    document.getElementById('ezberBigVal').innerText = `%${percent}`;
+    document.getElementById('homeProgressVal').innerText = `%${percent}`;
+    document.getElementById('ezberJuzCount').innerText = `${totalDone} / 604 Sayfa (${completedJuzCount} Cüz)`;
+    document.getElementById('ezberProgressFill').style.width = `${percent}%`;
+    document.getElementById('statPagesDone').innerText = totalDone;
+    document.getElementById('statPagesLeft').innerText = Math.max(0, 604 - totalDone);
+    document.getElementById('statJuzOngoing').innerText = totalOngoing;
+    document.getElementById('dailyTaskSub').innerText = `${getJuzOfPage(nextDailyPage)}. Cüz / ${nextDailyPage}. Sayfa`;
+  }
+
+  document.getElementById('btnJuzAllDone').onclick = () => {
+    const [s, e] = getJuzPageRange(selectedEzberJuz);
+    for (let p = s; p <= e; p++) pageStatus[p] = 2;
+    savePageStatus(); renderEzberDashboard();
+  };
+  document.getElementById('btnJuzClear').onclick = () => {
+    const [s, e] = getJuzPageRange(selectedEzberJuz);
+    for (let p = s; p <= e; p++) delete pageStatus[p];
+    savePageStatus(); renderEzberDashboard();
+  };
+  function markPageRange(statusVal) {
+    let a = parseInt(document.getElementById('ezberRangeFrom').value);
+    let b = parseInt(document.getElementById('ezberRangeTo').value);
+    if (!a || !b) return;
+    a = Math.max(1, Math.min(604, a));
+    b = Math.max(1, Math.min(604, b));
+    if (a > b) [a, b] = [b, a];
+    for (let p = a; p <= b; p++) pageStatus[p] = statusVal;
+    selectedEzberJuz = getJuzOfPage(b);
+    savePageStatus(); renderEzberDashboard();
+  }
+  document.getElementById('btnMarkRangeDone').onclick = () => markPageRange(2);
+  document.getElementById('btnMarkRangeOngoing').onclick = () => markPageRange(1);
+  document.getElementById('btnGoDaily').onclick = () => {
+    state.currentPage = nextDailyPage;
+    switchScreen(quranScreen);
+    loadPage(nextDailyPage);
+  };
+  // İlk açılışta ana menüdeki % değerini senkronize et
+  renderEzberDashboard();
+
+  // ==================== 🎯 SAĞLAMLAŞTIRMA & KAYIT MOTORU ====================
+  const selRangeSurah = document.getElementById('selRangeSurah');
+  const selRangeStartAyah = document.getElementById('selRangeStartAyah');
+  const selRangeEndAyah = document.getElementById('selRangeEndAyah');
+  const mushafRangeStage = document.getElementById('mushafRangeStage');
+  const btnVoiceRecord = document.getElementById('btnVoiceRecord');
+  const recIcon = document.getElementById('recIcon');
+  const recText = document.getElementById('recText');
+  const recTimer = document.getElementById('recTimer');
+  const userAudioPlayer = document.getElementById('userAudioPlayer');
+  const btnEvalCorrect = document.getElementById('btnEvalCorrect');
+  const btnEvalWrong = document.getElementById('btnEvalWrong');
+  const btnMinusMistake = document.getElementById('btnMinusMistake');
+  const btnPlusMistake = document.getElementById('btnPlusMistake');
+  const lblMistakeCount = document.getElementById('lblMistakeCount');
+  const disciplineBox = document.getElementById('disciplineBox');
+  const confettiCanvas = document.getElementById('confettiCanvas');
+
+  let mediaRecorder = null, audioChunks = [], isRecording = false, recordTimerInterval = null, recordSeconds = 0;
+
+  function initTeyitScreen() {
+    stopUserRecording();
+    disciplineBox.style.display = 'none';
+    populateRangeSurahs();
+    loadRangeAyahs(state.rangeSurah);
+  }
+
+  function populateRangeSurahs() {
+    selRangeSurah.innerHTML = '';
+    for (let s = 1; s <= 114; s++) {
+      selRangeSurah.appendChild(new Option(`${s}. ${TURKISH_SURAHS[s]}`, s, false, s === state.rangeSurah));
+    }
+  }
+
+  selRangeSurah.onchange = () => { state.rangeSurah = parseInt(selRangeSurah.value); loadRangeAyahs(state.rangeSurah); };
+
+  async function loadRangeAyahs(surahNum) {
+    mushafRangeStage.innerHTML = 'Ayetler yükleniyor...';
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/quran-uthmani`);
+      const data = await res.json();
+      state.rangeAyahs = data.data.ayahs;
+      const count = state.rangeAyahs.length;
+
+      selRangeStartAyah.innerHTML = ''; selRangeEndAyah.innerHTML = '';
+      for (let i = 1; i <= count; i++) {
+        selRangeStartAyah.appendChild(new Option(`${i}. Ayet`, i));
+        selRangeEndAyah.appendChild(new Option(`${i}. Ayet`, i));
+      }
+      state.rangeStart = 1; state.rangeEnd = Math.min(7, count);
+      selRangeStartAyah.value = state.rangeStart; selRangeEndAyah.value = state.rangeEnd;
+      renderMushafRange();
+    } catch(e) { mushafRangeStage.innerHTML = 'Ayetler yüklenemedi.'; }
+  }
+
+  selRangeStartAyah.onchange = () => {
+    state.rangeStart = parseInt(selRangeStartAyah.value);
+    if (state.rangeStart > state.rangeEnd) { state.rangeEnd = state.rangeStart; selRangeEndAyah.value = state.rangeEnd; }
+    renderMushafRange();
+  };
+
+  selRangeEndAyah.onchange = () => {
+    state.rangeEnd = parseInt(selRangeEndAyah.value);
+    if (state.rangeEnd < state.rangeStart) { state.rangeStart = state.rangeEnd; selRangeStartAyah.value = state.rangeStart; }
+    renderMushafRange();
+  };
+
+  function renderMushafRange() {
+    mushafRangeStage.innerHTML = '';
+    const slice = state.rangeAyahs.slice(state.rangeStart - 1, state.rangeEnd);
+    if (state.rangeSurah !== 1 && state.rangeSurah !== 9 && state.rangeStart === 1) {
+      const b = document.createElement('div');
+      b.className = 'bismillah-block';
+      b.innerText = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+      mushafRangeStage.appendChild(b);
+    }
+    slice.forEach(a => {
+      let t = a.text;
+      if (a.numberInSurah === 1 && state.rangeSurah !== 1 && state.rangeSurah !== 9) t = t.replace('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', '').trim();
+      const sp = document.createElement('span');
+      sp.innerHTML = `${t} <span class="aya-end">۝${a.numberInSurah}</span> `;
+      mushafRangeStage.appendChild(sp);
+    });
+  }
+
+  btnVoiceRecord.onclick = async () => {
+    if (isRecording) stopUserRecording();
+    else startUserRecording();
+  };
+
+  async function startUserRecording() {
+    audioChunks = [];
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+        userAudioPlayer.src = URL.createObjectURL(audioBlob);
+        userAudioPlayer.style.display = 'block';
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      btnVoiceRecord.classList.add('recording');
+      recIcon.innerText = '⏹️'; recText.innerText = 'Kaydı Bitir';
+      disciplineBox.style.display = 'none';
+      recordSeconds = 0; recTimer.innerText = '00:00';
+      recordTimerInterval = setInterval(() => {
+        recordSeconds++;
+        recTimer.innerText = `${String(Math.floor(recordSeconds/60)).padStart(2,'0')}:${String(recordSeconds%60).padStart(2,'0')}`;
+      }, 1000);
+    } catch (err) { alert("Mikrofon izni alınamadı!"); }
+  }
+
+  function stopUserRecording() {
+    if (mediaRecorder && isRecording) {
+      mediaRecorder.stop();
+      mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    }
+    isRecording = false;
+    btnVoiceRecord.classList.remove('recording');
+    recIcon.innerText = '🎙️'; recText.innerText = 'Yeniden Kaydet';
+    if (recordTimerInterval) clearInterval(recordTimerInterval);
+  }
+
+  btnEvalCorrect.onclick = () => {
+    stopUserRecording();
+    disciplineBox.style.display = 'none';
+    triggerConfettiParticles();
+  };
+
+  function triggerConfettiParticles() {
+    confettiCanvas.style.display = 'block';
+    const ctx = confettiCanvas.getContext('2d');
+    confettiCanvas.width = confettiCanvas.offsetWidth;
+    confettiCanvas.height = confettiCanvas.offsetHeight;
+    const particles = [];
+    const colors = ['#e3b24e', '#3fb88f', '#fff5d1', '#f0cf87'];
+    for (let i = 0; i < 75; i++) {
+      particles.push({
+        x: confettiCanvas.width / 2, y: confettiCanvas.height / 2,
+        vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.7) * 14,
+        size: Math.random() * 6 + 4, color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360, vr: (Math.random() - 0.5) * 10
+      });
+    }
+    const startTime = Date.now();
+    function renderParticles() {
+      const elapsed = Date.now() - startTime;
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.rotation += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, 1 - (elapsed / 2000));
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); ctx.restore();
+      });
+      if (elapsed < 2000) requestAnimationFrame(renderParticles);
+      else confettiCanvas.style.display = 'none';
+    }
+    renderParticles();
+  }
+
+  btnMinusMistake.onclick = () => { if (state.mistakeCount > 1) { state.mistakeCount--; lblMistakeCount.innerText = state.mistakeCount; } };
+  btnPlusMistake.onclick = () => { state.mistakeCount++; lblMistakeCount.innerText = state.mistakeCount; };
+
+  btnEvalWrong.onclick = () => {
+    stopUserRecording();
+    const c = state.mistakeCount;
+    disciplineBox.style.display = 'block';
+    if (c === 1) { disciplineBox.className = 'discipline-alert lvl1'; disciplineBox.innerText = '⚠️ 1 Hata: "3 Defa Oku"'; }
+    else if (c >= 2 && c <= 4) { disciplineBox.className = 'discipline-alert lvl2'; disciplineBox.innerText = `⚠️ ${c} Hata: "5 Defa Oku Tekrar Ezber Oku"`; }
+    else { disciplineBox.className = 'discipline-alert lvl3'; disciplineBox.innerText = `🚨 ${c} Hata: "Ayetleri 5 Defa Oku Tekrar Ezber Oku"`; }
+  };
+
+  // 🔍 AYET BULUCU (SESLİ + YAZILI)
+  const inputSearch = document.getElementById('inputSearchQuery');
+  const btnExecuteSearch = document.getElementById('btnExecuteSearch');
+  const searchResultsList = document.getElementById('searchResultsList');
+  const btnVoiceSearch = document.getElementById('btnVoiceSearch');
+  const voiceSearchStatus = document.getElementById('voiceSearchStatus');
+  let voiceSearchLang = 'ar-SA';
+  let activeRecognition = null;
+  let isVoiceListening = false;
+  window._quranCleanCache = null;
+
+  function normalizeArabicText(txt) {
+    if (!txt) return '';
+    return txt
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/[ىي]/g, 'ي')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/[^\u0600-\u06FF\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  document.querySelectorAll('#voiceLangPills .voice-lang-pill').forEach(pill => {
+    pill.onclick = () => {
+      document.querySelectorAll('#voiceLangPills .voice-lang-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      voiceSearchLang = pill.dataset.lang;
+      if (isVoiceListening) stopVoiceSearch();
+      voiceSearchStatus.style.color = 'var(--ink-dim)';
+      voiceSearchStatus.innerText = voiceSearchLang === 'ar-SA'
+        ? 'Mikrofona dokunup Arapça ayeti okuyun'
+        : 'Mikrofona dokunup Türkçe kelime/ayet söyleyin';
+    };
+  });
+
+  function stopVoiceSearch() {
+    isVoiceListening = false;
+    btnVoiceSearch.classList.remove('listening');
+    btnVoiceSearch.innerHTML = '🎙️ Mikrofonu Aç &amp; Ayeti Söyle';
+    if (activeRecognition) {
+      try { activeRecognition.stop(); } catch (e) {}
+      activeRecognition = null;
+    }
+  }
+
+  btnVoiceSearch.onclick = () => {
+    if (isVoiceListening) { stopVoiceSearch(); return; }
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      voiceSearchStatus.style.color = '#ff9999';
+      voiceSearchStatus.innerText = 'Bu cihazda ses tanıma desteklenmiyor; aşağıdaki kutuya yazabilirsiniz.';
+      return;
+    }
+    try {
+      const rec = new SpeechRec();
+      activeRecognition = rec;
+      rec.lang = voiceSearchLang;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      isVoiceListening = true;
+      btnVoiceSearch.classList.add('listening');
+      btnVoiceSearch.innerHTML = '⏹️ Dinleniyor... (Durdurmak için dokun)';
+      voiceSearchStatus.style.color = 'var(--gold-soft)';
+      voiceSearchStatus.innerText = voiceSearchLang === 'ar-SA' ? '🎙️ Dinleniyor, ayeti okuyun...' : '🎙️ Dinleniyor, konuşun...';
+
+      let finalTranscript = '';
+      rec.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += ' ' + t;
+          else interim += t;
+        }
+        const combined = (finalTranscript + ' ' + interim).trim();
+        if (combined) {
+          inputSearch.value = combined;
+          voiceSearchStatus.innerText = `Algılanan: "${combined}"`;
+        }
+      };
+
+      rec.onerror = (ev) => {
+        stopVoiceSearch();
+        voiceSearchStatus.style.color = '#ff9999';
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          voiceSearchStatus.innerText = 'Mikrofon izni verilmedi. Ayarlardan mikrofon izni verin.';
+        } else if (ev.error === 'no-speech') {
+          voiceSearchStatus.innerText = 'Ses algılanamadı, tekrar deneyin.';
+        } else {
+          voiceSearchStatus.innerText = 'Ses tanıma hatası: ' + ev.error;
+        }
+      };
+
+      rec.onend = () => {
+        const q = (finalTranscript || inputSearch.value).trim();
+        stopVoiceSearch();
+        if (q) {
+          voiceSearchStatus.style.color = 'var(--green)';
+          voiceSearchStatus.innerText = `🔍 Aranıyor: "${q}"`;
+          executeSearch(q);
+        }
+      };
+
+      rec.start();
+    } catch (err) {
+      stopVoiceSearch();
+      voiceSearchStatus.style.color = '#ff9999';
+      voiceSearchStatus.innerText = 'Mikrofon başlatılamadı.';
+    }
+  };
+
+  document.querySelectorAll('.quick-chip').forEach(chip => {
+    chip.onclick = () => { inputSearch.value = chip.dataset.word; executeSearch(chip.dataset.word); };
+  });
+  btnExecuteSearch.onclick = () => { const q = inputSearch.value.trim(); if (q) executeSearch(q); };
+  inputSearch.onkeydown = (e) => { if (e.key === 'Enter') { const q = inputSearch.value.trim(); if (q) executeSearch(q); } };
+
+  async function searchArabicFuzzy(rawQuery) {
+    const normQ = normalizeArabicText(rawQuery);
+    if (!normQ) return [];
+
+    // 1) Hızlı API araması (harekesiz metin)
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(normQ)}/all/quran-simple-clean`);
+      const data = await res.json();
+      if (data.code === 200 && data.data && data.data.matches && data.data.matches.length > 0) {
+        return data.data.matches;
+      }
+    } catch (e) {}
+
+    // 2) Tam eşleşme çıkmazsa tüm Kur'an içinde normalize + kelime bazlı bulanık arama
+    if (!window._quranCleanCache) {
+      searchResultsList.innerHTML = '<div style="text-align:center;color:var(--gold-soft);margin-top:30px;">Kur\'an fihristi taranıyor...</div>';
+      const fullRes = await fetch('https://api.alquran.cloud/v1/quran/quran-simple-clean');
+      const fullData = await fullRes.json();
+      const list = [];
+      if (fullData.code === 200 && fullData.data && fullData.data.surahs) {
+        fullData.data.surahs.forEach(s => {
+          s.ayahs.forEach(a => {
+            list.push({
+              surah: { number: s.number, name: s.name },
+              numberInSurah: a.numberInSurah,
+              page: a.page,
+              juz: a.juz,
+              text: a.text,
+              _norm: normalizeArabicText(a.text)
+            });
+          });
+        });
+      }
+      window._quranCleanCache = list;
+    }
+
+    const qWords = normQ.split(' ').filter(w => w.length >= 2);
+    const scored = [];
+    for (const item of window._quranCleanCache) {
+      if (item._norm.includes(normQ)) {
+        scored.push({ item, score: 1000 + qWords.length * 10 });
+      } else if (qWords.length >= 2) {
+        let hits = 0;
+        for (const w of qWords) {
+          if (item._norm.includes(w)) hits++;
+        }
+        if (hits >= Math.max(2, Math.ceil(qWords.length * 0.55))) {
+          scored.push({ item, score: hits * 10 - Math.abs(item._norm.length - normQ.length) * 0.01 });
+        }
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 20).map(x => x.item);
+  }
+
+  async function executeSearch(query) {
+    searchResultsList.innerHTML = '<div style="text-align:center;color:var(--gold-soft);margin-top:30px;">Taranıyor...</div>';
+    const isArabic = /[\u0600-\u06FF]/.test(query);
+    try {
+      if (isArabic) {
+        const matches = await searchArabicFuzzy(query);
+        if (matches.length > 0) renderSearchResults(matches, query, true);
+        else searchResultsList.innerHTML = `<div style="text-align:center;color:#ff9999;margin-top:30px;">"${query}" için eşleşen ayet bulunamadı. Birkaç kelime daha net okumayı deneyin.</div>`;
+      } else {
+        const res = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(query)}/all/tr.diyanet`);
+        const data = await res.json();
+        if (data.code === 200 && data.data.matches && data.data.matches.length > 0) renderSearchResults(data.data.matches, query, false);
+        else searchResultsList.innerHTML = `<div style="text-align:center;color:#ff9999;margin-top:30px;">"${query}" ile ilgili ayet bulunamadı.</div>`;
+      }
+    } catch(e) { searchResultsList.innerHTML = '<div style="text-align:center;color:#ff9999;margin-top:30px;">Bağlantı hatası oluştu.</div>'; }
+  }
+
+  function renderSearchResults(matches, query, isArabic = false) {
+    searchResultsList.innerHTML = `<div style="font-size:11px;color:var(--green);font-weight:bold;margin-bottom:4px;">✅ "${query}" (${matches.length} eşleşme):</div>`;
+    matches.slice(0, 30).forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'search-result-card';
+      const juzTxt = m.juz ? ` · Cüz: ${m.juz}` : '';
+      card.innerHTML = `
+        <div class="search-result-meta"><span>${m.surah.number}. ${TURKISH_SURAHS[m.surah.number]} Suresi</span><span>Ayet: ${m.numberInSurah} · Sayfa: ${m.page}${juzTxt}</span></div>
+        <div class="${isArabic ? 'search-result-arabic' : 'search-result-turkish'}">${m.text}</div>
+        <button class="search-open-btn" onclick="openAyahFromSearch(${m.page}, ${m.numberInSurah}, ${m.surah.number})">Kur'an'da Aç (Sayfa ${m.page}) ➔</button>
+      `;
+      searchResultsList.appendChild(card);
+    });
+  }
+
+  window.openAyahFromSearch = (p, a, s = null) => { state.currentPage = p; switchScreen(quranScreen); loadPage(p, a, s); };
+
+  // 🕌 İL & İLÇE VAKİTLERİ
+  const selProvince = document.getElementById('selProvince');
+  const selDistrict = document.getElementById('selDistrict');
+  const btnGps = document.getElementById('btnGps');
+  const sortedProvinces = Object.keys(TURKEY_IL_ILCE).sort((a,b) => a.localeCompare(b, 'tr'));
+  
+  function populateProvinces() {
+    selProvince.innerHTML = '';
+    sortedProvinces.forEach(p => selProvince.appendChild(new Option(p, p, false, p === state.province)));
+  }
+
+  function populateDistricts(prov, selectDist = null) {
+    selDistrict.innerHTML = '';
+    const dists = (TURKEY_IL_ILCE[prov] || ["Merkez"]).sort((a,b) => a.localeCompare(b, 'tr'));
+    let target = selectDist || (prov === "Konya" ? "Selçuklu" : dists[0]);
+    dists.forEach(d => selDistrict.appendChild(new Option(d, d, false, d === target)));
+    state.district = target;
+  }
+
+  selProvince.onchange = () => { state.province = selProvince.value; populateDistricts(state.province); saveAndFetchTimes(); };
+  selDistrict.onchange = () => { state.district = selDistrict.value; saveAndFetchTimes(); };
+
+  function saveAndFetchTimes() {
+    localStorage.setItem('hafizlik_province', state.province);
+    localStorage.setItem('hafizlik_district', state.district);
+    const lbl = `${state.province} / ${state.district}`;
+    document.getElementById('homePrayerCitySub').innerText = lbl;
+    document.getElementById('lblQiblaLocation').innerText = `${lbl} Kâbe Yönü`;
+    fetchPrayersByQuery(`${state.district}, ${state.province}`, state.province);
+  }
+
+  function normTr(s) {
+    if (!s) return '';
+    return s.toLocaleLowerCase('tr')
+      .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
+      .replace(/merkez|ilcesi|ilçesi|belediyesi|mahallesi/g, '')
+      .trim();
+  }
+
+  function findProvinceMatch(candidates) {
+    for (const raw of candidates) {
+      if (!raw) continue;
+      const n = normTr(raw);
+      const exact = sortedProvinces.find(pr => normTr(pr) === n);
+      if (exact) return exact;
+      const partial = sortedProvinces.find(pr => n.includes(normTr(pr)) || normTr(pr).includes(n));
+      if (partial) return partial;
+    }
+    return null;
+  }
+
+  function findDistrictMatch(prov, candidates) {
+    const dists = TURKEY_IL_ILCE[prov] || [];
+    for (const raw of candidates) {
+      if (!raw) continue;
+      const n = normTr(raw);
+      if (!n) continue;
+      const exact = dists.find(d => normTr(d) === n);
+      if (exact) return exact;
+      const partial = dists.find(d => n.includes(normTr(d)) || normTr(d).includes(n));
+      if (partial) return partial;
+    }
+    return null;
+  }
+
+  async function reverseGeocodeAndApply(lat, lon, fallbackCity = '') {
+    let prov = null, dist = null;
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=tr`);
+      const d = await r.json();
+      if (d && d.address) {
+        const a = d.address;
+        prov = findProvinceMatch([a.province, a.state, a.city, a.region]);
+        if (prov) {
+          dist = findDistrictMatch(prov, [a.town, a.county, a.city_district, a.district, a.suburb, a.municipality, a.village, a.city]);
+        }
+      }
+    } catch (e) {}
+
+    if (!prov || !dist) {
+      try {
+        const r2 = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=tr`);
+        const d2 = await r2.json();
+        if (d2) {
+          if (!prov) prov = findProvinceMatch([d2.principalSubdivision, d2.city]);
+          if (prov && !dist) {
+            const adminNames = (d2.localityInfo && d2.localityInfo.administrative) ? d2.localityInfo.administrative.map(x => x.name) : [];
+            dist = findDistrictMatch(prov, [d2.locality, d2.city, ...adminNames]);
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (!prov && fallbackCity) prov = findProvinceMatch([fallbackCity]);
+    matchLocation(prov || state.province || 'Konya', dist, lat, lon);
+  }
+
+  btnGps.onclick = async () => {
+    btnGps.innerText = "Tespit Ediliyor...";
+    const getPos = () => new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject();
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+    });
+
+    try {
+      const pos = await getPos();
+      await reverseGeocodeAndApply(pos.coords.latitude, pos.coords.longitude);
+      btnGps.innerText = "📍 Otomatik Konum Bul";
+      return;
+    } catch (e) {}
+
+    try {
+      const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
+      const data = await res.json();
+      if (data && data.latitude && data.longitude) {
+        await reverseGeocodeAndApply(data.latitude, data.longitude, data.city || data.region || '');
+        btnGps.innerText = "📍 Otomatik Konum Bul";
+        return;
+      }
+    } catch (e) {}
+
+    btnGps.innerText = "📍 Otomatik Konum Bul";
+    alert("Konum alınamadı. Lütfen konum izni verin veya il/ilçe seçin.");
+  };
+
+  function matchLocation(cityName, distName, lat, lon) {
+    let p = findProvinceMatch([cityName]) || "Konya";
+    let d = findDistrictMatch(p, [distName]) || (p === "Konya" ? "Selçuklu" : null);
+    state.province = p;
+    selProvince.value = p;
+    populateDistricts(p, d);
+    localStorage.setItem('hafizlik_province', state.province);
+    localStorage.setItem('hafizlik_district', state.district);
+    const lbl = `${state.province} / ${state.district}`;
+    document.getElementById('homePrayerCitySub').innerText = lbl;
+    document.getElementById('lblQiblaLocation').innerText = `${lbl} Kâbe Yönü`;
+    if (lat && lon) {
+      state.userCoords = { lat: parseFloat(lat), lon: parseFloat(lon) };
+      calculateQibla(lat, lon);
+      fetchPrayersByCoords(lat, lon);
+    } else {
+      saveAndFetchTimes();
+    }
+  }
+
+  async function fetchPrayersByQuery(query, fallback) {
+    try {
+      let res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(query)}&country=Turkey&method=13`);
+      let data = await res.json();
+      if (data.code !== 200) { res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(fallback)}&country=Turkey&method=13`); data = await res.json(); }
+      if (data.code === 200) { renderTimes(data.data); if (data.data.meta) calculateQibla(data.data.meta.latitude, data.data.meta.longitude); }
+    } catch(e){}
+  }
+
+  async function fetchPrayersByCoords(lat, lon) {
+    try {
+      const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=13`);
+      const data = await res.json();
+      if (data.code === 200) renderTimes(data.data);
+    } catch(e){}
+  }
+
+  function renderTimes(data) {
+    state.prayerTimings = data.timings;
+    const t = data.timings;
+    document.getElementById('timeImsak').innerText = t.Fajr;
+    document.getElementById('timeGunes').innerText = t.Sunrise;
+    document.getElementById('timeOgle').innerText = t.Dhuhr;
+    document.getElementById('timeIkindi').innerText = t.Asr;
+    document.getElementById('timeAksam').innerText = t.Maghrib;
+    document.getElementById('timeYatsi').innerText = t.Isha;
+    document.getElementById('lblPrayerDate').innerText = `${data.date.hijri.day} ${data.date.hijri.month.en} Hicri · ${data.date.gregorian.day} ${data.date.gregorian.month.en}`;
+    updateCountdown(t.Fajr);
+  }
+
+  let countdownInterval = null;
+  function updateCountdown(imsakTime) {
+    if (!state.prayerTimings) return;
+    if (countdownInterval) clearInterval(countdownInterval);
+    const order = [{name:'İmsak',k:'Fajr',el:'Imsak'},{name:'Güneş',k:'Sunrise',el:'Sunrise'},{name:'Öğle',k:'Dhuhr',el:'Dhuhr'},{name:'İkindi',k:'Asr',el:'Asr'},{name:'Akşam',k:'Maghrib',el:'Maghrib'},{name:'Yatsı',k:'Isha',el:'Isha'}];
+
+    function calc() {
+      const now = new Date();
+      let nextP = null, nextT = null, activeIdx = -1;
+      for (let i = 0; i < order.length; i++) {
+        const val = order[i].k === 'Fajr' ? imsakTime : state.prayerTimings[order[i].k];
+        const [h, m] = val.split(':').map(Number);
+        const d = new Date(); d.setHours(h, m, 0, 0);
+        if (now < d) { nextP = order[i]; nextT = d; activeIdx = (i - 1 + order.length) % order.length; break; }
+      }
+      if (!nextP) {
+        nextP = order[0]; const [h, m] = imsakTime.split(':').map(Number);
+        const tom = new Date(); tom.setDate(tom.getDate()+1); tom.setHours(h, m, 0, 0);
+        nextT = tom; activeIdx = order.length - 1;
+      }
+      document.querySelectorAll('.prayer-row').forEach(r => r.classList.remove('active'));
+      const activeEl = document.querySelector(`.prayer-row[data-prayer="${order[activeIdx].el}"]`);
+      if (activeEl) activeEl.classList.add('active');
+      document.getElementById('lblNextPrayerName').innerText = nextP.name;
+      const diff = nextT - now;
+      document.getElementById('lblCountdown').innerText = `${String(Math.floor(diff/3600000)).padStart(2,'0')}:${String(Math.floor((diff%3600000)/60000)).padStart(2,'0')}:${String(Math.floor((diff%60000)/1000)).padStart(2,'0')}`;
+    }
+    calc(); countdownInterval = setInterval(calc, 1000);
+  }
+
+  function initPrayerScreen() { populateProvinces(); populateDistricts(state.province, state.district); saveAndFetchTimes(); }
+
+  // 🧭 KIBLE PUSULASI
+  function calculateQibla(lat, lon) {
+    const φ1 = (lat * Math.PI) / 180, φ2 = (21.4225 * Math.PI) / 180, Δλ = ((39.8262 - lon) * Math.PI) / 180;
+    const y = Math.sin(Δλ) * Math.cos(φ2), x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+    state.qiblaBearing = Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360);
+    document.getElementById('lblQiblaDegree').innerText = `${state.qiblaBearing}° GÜNEYDOĞU`;
+    const km = document.getElementById('kaabaMarker');
+    if (km) {
+      const rad = ((state.qiblaBearing - 90) * Math.PI) / 180;
+      km.style.left = `${120 + 95 * Math.cos(rad)}px`; km.style.top = `${120 + 95 * Math.sin(rad)}px`;
+      km.style.transform = 'translate(-50%, -50%)';
+    }
+  }
+
+  const compassDial = document.getElementById('compassDial');
+  const qiblaBanner = document.getElementById('qiblaBanner');
+  const lblQiblaStatus = document.getElementById('lblQiblaStatus');
+  const btnFlipCompass = document.getElementById('btnFlipCompass');
+  let compassListenerActive = false;
+
+  btnFlipCompass.onclick = () => {
+    state.compassFlipped = !state.compassFlipped;
+    localStorage.setItem('hafizlik_compass_flipped', state.compassFlipped);
+    btnFlipCompass.innerText = state.compassFlipped ? '🔄 180° Çevrildi (Ters)' : '🔄 180° Ters Çevir';
+  };
+
+  function handleOrientation(e) {
+    let heading = e.webkitCompassHeading || (e.alpha !== null ? (360 - e.alpha + 180) % 360 : 0);
+    if (state.compassFlipped) heading = (heading + 180) % 360;
+    heading = Math.round(heading);
+    compassDial.style.transform = `rotate(${-heading}deg)`;
+    const diff = Math.abs((heading - state.qiblaBearing + 360) % 360);
+    if (diff <= 4 || diff >= 356) {
+      compassDial.classList.add('aligned'); qiblaBanner.classList.add('aligned');
+      lblQiblaStatus.innerText = "KIBLEDESİNİZ! 🕋";
+      if (navigator.vibrate) navigator.vibrate(50);
+    } else {
+      compassDial.classList.remove('aligned'); qiblaBanner.classList.remove('aligned');
+      lblQiblaStatus.innerText = `Pusula Açısı: ${heading}° (Kıble: ${state.qiblaBearing}°)`;
+    }
+  }
+
+  function initQiblaCompass() {
+    calculateQibla(state.userCoords.lat, state.userCoords.lon);
+    document.getElementById('lblQiblaLocation').innerText = `${state.province} / ${state.district} Kâbe Yönü`;
+    btnFlipCompass.innerText = state.compassFlipped ? '🔄 180° Çevrildi (Ters)' : '🔄 180° Ters Çevir';
+    if (window.DeviceOrientationEvent && !compassListenerActive) {
+      window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+      window.addEventListener('deviceorientation', handleOrientation, true);
+      compassListenerActive = true;
+    }
+  }
+
+  function stopQiblaCompass() {
+    if (compassListenerActive) {
+      window.removeEventListener('deviceorientationabsolute', handleOrientation);
+      window.removeEventListener('deviceorientation', handleOrientation);
+      compassListenerActive = false;
+    }
+  }
+
+  function updateDailyHadith() {
+    const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+    const h = DAILY_HADITHS[dayOfYear % DAILY_HADITHS.length];
+    document.getElementById('lblHadithText').innerText = h.text;
+    document.getElementById('lblHadithSource').innerText = h.source;
+  }
+
+  document.getElementById('homePrayerCitySub').innerText = `${state.province} / ${state.district}`;
+  audioReciterName.innerText = (RECITERS[state.reciter] || RECITERS['ishak_danis']).name;
+  populateProvinces(); populateDistricts(state.province, state.district);
+  saveAndFetchTimes(); renderEzberDashboard(); updateDailyHadith();
+</script>
+<script>
+(function initExamCountdownBar() {
+  const bar = document.getElementById('examTopBar');
+  const titleEl = document.getElementById('examBarTitle');
+  const tagEl = document.getElementById('examBarTag');
+  const subEl = document.getElementById('examBarSub');
+  const timerEl = document.getElementById('examBarTimer');
+  if (!bar) return;
+
+  const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  let showMuftuluk = false;
+
+  function nthWeekdayOfMonth(year, month0, weekday, nth, hour, min) {
+    const first = new Date(year, month0, 1);
+    const diff = (weekday - first.getDay() + 7) % 7;
+    const day = 1 + diff + (nth - 1) * 7;
+    return new Date(year, month0, day, hour, min, 0);
+  }
+
+  function formatTrDate(d) {
+    return `${d.getDate()} ${MONTHS_TR[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function getNextTarget(now, isMuftuluk) {
+    // Bilinen resmî tarihler (2027 I. Dönem)
+    const officialHafizlik = [
+      { date: new Date('2027-01-11T09:00:00+03:00'), label: '11 Ocak 2027 (I. Dönem)', official: true }
+    ];
+    const officialMuftuluk = [
+      { date: new Date('2026-12-18T17:00:00+03:00'), label: '07–18 Aralık 2026 (Son Gün)', official: false, customTag: 'Tahmini Saat' }
+    ];
+
+    const list = isMuftuluk ? officialMuftuluk : officialHafizlik;
+    for (const item of list) {
+      if (item.date.getTime() > now.getTime()) return item;
+    }
+
+    // Belli olmayan dönemler için Diyanet'in yıllık 3 dönem takvimine göre tahmini tarihler
+    const y = now.getFullYear();
+    const candidates = [];
+    for (let yr = y; yr <= y + 1; yr++) {
+      if (isMuftuluk) {
+        candidates.push(
+          { date: nthWeekdayOfMonth(yr, 3, 5, 3, 17, 0), donem: 'II. Dönem' },   // Nisan 3. Cuma
+          { date: nthWeekdayOfMonth(yr, 6, 5, 4, 17, 0), donem: 'III. Dönem' },  // Temmuz 4. Cuma
+          { date: nthWeekdayOfMonth(yr, 11, 5, 3, 17, 0), donem: 'I. Dönem' }    // Aralık 3. Cuma
+        );
+      } else {
+        candidates.push(
+          { date: nthWeekdayOfMonth(yr, 0, 1, 2, 9, 0), donem: 'I. Dönem' },     // Ocak 2. Pazartesi
+          { date: nthWeekdayOfMonth(yr, 4, 1, 2, 9, 0), donem: 'II. Dönem' },    // Mayıs 2. Pazartesi
+          { date: nthWeekdayOfMonth(yr, 7, 1, 3, 9, 0), donem: 'III. Dönem' }    // Ağustos 3. Pazartesi
+        );
+      }
+    }
+    candidates.sort((a, b) => a.date - b.date);
+    for (const c of candidates) {
+      if (c.date.getTime() > now.getTime()) {
+        return { date: c.date, label: `~${formatTrDate(c.date)} (${c.donem})`, official: false };
+      }
+    }
+    return { date: new Date(now.getTime() + 86400000 * 30), label: 'Tahmini Tarih', official: false };
+  }
+
+  function updateExamBar() {
+    const now = new Date();
+    const target = getNextTarget(now, showMuftuluk);
+    const diffMs = Math.max(0, target.date.getTime() - now.getTime());
+
+    const totalSec = Math.floor(diffMs / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+
+    const p2 = (n) => String(n).padStart(2, '0');
+    timerEl.textContent = `${days}g ${p2(hrs)}:${p2(mins)}:${p2(secs)}`;
+
+    titleEl.textContent = showMuftuluk ? '🏛️ MÜFTÜLÜK SINAVI' : '🕌 HAFIZLIK SINAVI';
+    if (target.official) {
+      tagEl.textContent = 'Resmî';
+      tagEl.classList.remove('est');
+    } else {
+      tagEl.textContent = target.customTag || 'Tahmini';
+      tagEl.classList.add('est');
+    }
+    const toggleHint = showMuftuluk ? 'Dokun: Hafızlık' : 'Dokun: Müftülük';
+    subEl.textContent = `${target.label} • ${toggleHint}`;
+  }
+
+  bar.onclick = () => { showMuftuluk = !showMuftuluk; updateExamBar(); };
+  updateExamBar();
+  setInterval(updateExamBar, 1000);
+})();
+</script>
+<script>
+(function initThemeAndGeneralSettings() {
+  const THEMES = [
+    { id: 'emerald', name: 'Zümrüt & Altın', swatch: 'linear-gradient(135deg,#0b4a43,#e3b24e)', light: false, vars: { '--bg-deep':'#031412','--bg-mid':'#0b4a43','--bg-outer':'#010807','--panel':'#0a2a26','--panel-soft':'rgba(10,42,38,0.78)','--gold':'#e3b24e','--gold-soft':'#f0cf87','--ink':'#eef4f1','--ink-dim':'#a9c4bd','--line':'rgba(227,178,78,0.28)','--page-bg':'rgba(3,20,18,0.92)' } },
+    { id: 'navy', name: 'Gece Laciverti', swatch: 'linear-gradient(135deg,#102142,#7eb6ff)', light: false, vars: { '--bg-deep':'#060b1a','--bg-mid':'#102142','--bg-outer':'#02040a','--panel':'#0c1730','--panel-soft':'rgba(12,23,48,0.82)','--gold':'#7eb6ff','--gold-soft':'#b8d6ff','--ink':'#eef3ff','--ink-dim':'#9eb3d6','--line':'rgba(126,182,255,0.28)','--page-bg':'rgba(6,11,26,0.92)' } },
+    { id: 'amber', name: 'Kehribar Mushaf', swatch: 'linear-gradient(135deg,#3a2310,#e8b054)', light: false, vars: { '--bg-deep':'#180f07','--bg-mid':'#3a2310','--bg-outer':'#0c0703','--panel':'#24160a','--panel-soft':'rgba(36,22,10,0.84)','--gold':'#e8b054','--gold-soft':'#f7d694','--ink':'#fbf3e4','--ink-dim':'#cbb696','--line':'rgba(232,176,84,0.3)','--page-bg':'rgba(24,15,7,0.93)' } },
+    { id: 'amoled', name: 'Saf Siyah (AMOLED)', swatch: 'linear-gradient(135deg,#000000,#e3b24e)', light: false, vars: { '--bg-deep':'#000000','--bg-mid':'#121212','--bg-outer':'#000000','--panel':'#101010','--panel-soft':'rgba(18,18,18,0.9)','--gold':'#e3b24e','--gold-soft':'#f0cf87','--ink':'#f5f5f5','--ink-dim':'#a3a3a3','--line':'rgba(227,178,78,0.26)','--page-bg':'rgba(8,8,8,0.96)' } },
+    { id: 'bordo', name: 'Bordo & Altın', swatch: 'linear-gradient(135deg,#42111d,#e6b85c)', light: false, vars: { '--bg-deep':'#19060b','--bg-mid':'#42111d','--bg-outer':'#0b0204','--panel':'#270a11','--panel-soft':'rgba(39,10,17,0.84)','--gold':'#e6b85c','--gold-soft':'#f5d896','--ink':'#fdf2f4','--ink-dim':'#cfa8b0','--line':'rgba(230,184,92,0.28)','--page-bg':'rgba(25,6,11,0.93)' } },
+    { id: 'light', name: 'Aydınlık Gündüz', swatch: 'linear-gradient(135deg,#f4efe6,#9a6b16)', light: true, vars: { '--bg-deep':'#f4efe6','--bg-mid':'#e5dac6','--bg-outer':'#d6c8b0','--panel':'#ffffff','--panel-soft':'rgba(255,255,255,0.9)','--gold':'#9a6b16','--gold-soft':'#7a520b','--ink':'#1e2421','--ink-dim':'#55615c','--line':'rgba(154,107,22,0.32)','--page-bg':'rgba(255,252,245,0.96)' } }
+  ];
+
+  const appContainer = document.querySelector('.app-container');
+  const themeGrid = document.getElementById('themeGrid');
+  const btnHomeSettings = document.getElementById('btnHomeSettings');
+  const homeSettingsModalEl = document.getElementById('homeSettingsModal');
+  const overlayEl = document.getElementById('overlay');
+  const quranTextEl = document.getElementById('quranText');
+  const examBarEl = document.getElementById('examTopBar');
+  const btnToggleExamBar = document.getElementById('btnToggleExamBar');
+  const btnHomeDiyanet = document.getElementById('btnHomeDiyanetOffset');
+  const btnReadDiyanet = document.getElementById('btnDiyanetOffset');
+
+  let currentThemeId = localStorage.getItem('hafizlik_theme') || 'emerald';
+  let currentFontSize = parseInt(localStorage.getItem('hafizlik_font_size') || '22', 10);
+  let showExamBar = localStorage.getItem('hafizlik_show_exam_bar') !== 'false';
+
+  function applyTheme(id) {
+    const t = THEMES.find(x => x.id === id) || THEMES[0];
+    currentThemeId = t.id;
+    localStorage.setItem('hafizlik_theme', t.id);
+    Object.entries(t.vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+    if (appContainer) appContainer.classList.toggle('light-theme', !!t.light);
+    renderThemeGrid();
+  }
+
+  function renderThemeGrid() {
+    if (!themeGrid) return;
+    themeGrid.innerHTML = '';
+    THEMES.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'theme-card' + (t.id === currentThemeId ? ' active' : '');
+      card.innerHTML = `<div class="theme-swatch" style="background:${t.swatch};"></div><div class="theme-name">${t.name}</div>`;
+      card.onclick = () => applyTheme(t.id);
+      themeGrid.appendChild(card);
+    });
+  }
+
+  function applyFontSize(sz) {
+    currentFontSize = sz;
+    localStorage.setItem('hafizlik_font_size', String(sz));
+    if (quranTextEl) quranTextEl.style.fontSize = sz + 'px';
+    document.querySelectorAll('#fontSizePills .pill-choice').forEach(p => {
+      p.classList.toggle('active', parseInt(p.dataset.size, 10) === sz);
+    });
+  }
+
+  function applyExamBarVisibility(visible) {
+    showExamBar = visible;
+    localStorage.setItem('hafizlik_show_exam_bar', visible ? 'true' : 'false');
+    if (examBarEl) examBarEl.style.display = visible ? 'flex' : 'none';
+    if (btnToggleExamBar) {
+      btnToggleExamBar.classList.toggle('active', visible);
+      btnToggleExamBar.innerText = visible ? 'Açık' : 'Kapalı';
+    }
+  }
+
+  function syncDiyanetButtons() {
+    const active = btnReadDiyanet ? btnReadDiyanet.classList.contains('active') : true;
+    if (btnHomeDiyanet) {
+      btnHomeDiyanet.classList.toggle('active', active);
+      btnHomeDiyanet.innerText = active ? 'Aktif (+1 Sayfa)' : 'Pasif (Standart)';
+    }
+  }
+
+  document.querySelectorAll('#fontSizePills .pill-choice').forEach(p => {
+    p.onclick = () => applyFontSize(parseInt(p.dataset.size, 10));
+  });
+
+  if (btnToggleExamBar) {
+    btnToggleExamBar.onclick = () => applyExamBarVisibility(!showExamBar);
+  }
+  if (btnHomeDiyanet && btnReadDiyanet) {
+    btnHomeDiyanet.onclick = () => { btnReadDiyanet.click(); syncDiyanetButtons(); };
+  }
+
+  if (btnHomeSettings && homeSettingsModalEl && overlayEl) {
+    btnHomeSettings.onclick = () => {
+      renderThemeGrid();
+      syncDiyanetButtons();
+      overlayEl.classList.add('active');
+      homeSettingsModalEl.classList.add('active');
+    };
+  }
+
+  applyTheme(currentThemeId);
+  applyFontSize(currentFontSize);
+  applyExamBarVisibility(showExamBar);
+})();
+</script>
+<script>
+(function initSuggestionsFeature() {
+  const NTFY_TOPIC = "hafizlikoneri";
+  const NTFY_URL = "https://ntfy.sh/" + NTFY_TOPIC;
+
+  const btnOpen = document.getElementById('btnOpenSuggestions');
+  const modal = document.getElementById('suggestionsModal');
+  const titleEl = document.getElementById('suggestModalTitle');
+  const overlayEl = document.getElementById('overlay');
+  const catPills = document.querySelectorAll('#suggestCatPills .pill-choice');
+  const nameInput = document.getElementById('inputSuggestName');
+  const textInput = document.getElementById('inputSuggestText');
+  const statusEl = document.getElementById('suggestStatusMsg');
+  const btnSend = document.getElementById('btnSendSuggestion');
+  const devInboxBox = document.getElementById('devInboxBox');
+  const devInboxList = document.getElementById('devInboxList');
+  const btnRefreshInbox = document.getElementById('btnRefreshInbox');
+  let selectedCat = 'Yeni Özellik';
+  let devTapCount = 0;
+  let devTapTimer = null;
+
+  catPills.forEach(p => {
+    p.onclick = () => {
+      catPills.forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      selectedCat = p.dataset.cat;
+    };
+  });
+
+  if (btnOpen && modal && overlayEl) {
+    btnOpen.onclick = () => {
+      statusEl.innerText = '';
+      devTapCount = 0;
+      if (devInboxBox) devInboxBox.style.display = 'none';
+      overlayEl.classList.add('active');
+      modal.classList.add('active');
+    };
+  }
+
+  async function loadDevInbox() {
+    if (!devInboxList) return;
+    devInboxList.innerHTML = '<div style="color:var(--ink-dim);text-align:center;">Yükleniyor...</div>';
+    try {
+      const res = await fetch(NTFY_URL + '/json?poll=1&since=all');
+      const txt = await res.text();
+      const lines = txt.trim().split('\n').filter(Boolean).map(l => {
+        try { return JSON.parse(l); } catch (e) { return null; }
+      }).filter(x => x && x.event === 'message' && x.message);
+      lines.reverse();
+      if (!lines.length) {
+        devInboxList.innerHTML = '<div style="color:var(--ink-dim);text-align:center;">Henüz gelen öneri yok.</div>';
+        return;
+      }
+      devInboxList.innerHTML = '';
+      lines.slice(0, 30).forEach(item => {
+        const d = new Date((item.time || 0) * 1000);
+        const dateStr = isNaN(d.getTime()) ? '' : d.toLocaleString('tr-TR');
+        const box = document.createElement('div');
+        box.style.cssText = 'background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:8px;padding:7px;';
+        box.innerHTML = `<div style="font-size:9.5px;color:var(--gold-soft);margin-bottom:3px;">${dateStr}</div><div style="color:var(--ink);white-space:pre-wrap;line-height:1.35;">${item.message.replace(/</g,'&lt;')}</div>`;
+        devInboxList.appendChild(box);
+      });
+    } catch (e) {
+      devInboxList.innerHTML = '<div style="color:var(--red);text-align:center;">Bağlantı hatası.</div>';
+    }
+  }
+
+  if (titleEl && devInboxBox) {
+    titleEl.onclick = () => {
+      devTapCount++;
+      if (devTapTimer) clearTimeout(devTapTimer);
+      devTapTimer = setTimeout(() => { devTapCount = 0; }, 1500);
+      if (devTapCount >= 5) {
+        devTapCount = 0;
+        devInboxBox.style.display = 'block';
+        loadDevInbox();
+      }
+    };
+  }
+  if (btnRefreshInbox) btnRefreshInbox.onclick = loadDevInbox;
+
+  if (btnSend) {
+    btnSend.onclick = async () => {
+      const msg = (textInput.value || '').trim();
+      const sender = (nameInput.value || '').trim() || 'Anonim';
+      if (msg.length < 3) {
+        statusEl.style.color = 'var(--red)';
+        statusEl.innerText = 'Lütfen en az birkaç kelimelik öneri yazın.';
+        return;
+      }
+      btnSend.disabled = true;
+      btnSend.innerText = 'Gönderiliyor...';
+      statusEl.innerText = '';
+
+      const bodyText = `[${selectedCat}] (${sender})\n${msg}`;
+      try {
+        const postUrl = NTFY_URL + '?title=' + encodeURIComponent('Hafizlik Oneri');
+        let ok = false;
+        try {
+          const res = await fetch(postUrl, { method: 'POST', body: bodyText });
+          if (res.ok || res.type === 'opaque') ok = true;
+        } catch (e1) {}
+        if (!ok) {
+          await fetch(postUrl + '&message=' + encodeURIComponent(bodyText), { mode: 'no-cors' });
+          ok = true;
+        }
+        textInput.value = '';
+        statusEl.style.color = 'var(--green)';
+        statusEl.innerText = '✅ Öneriniz gizlice iletildi! Teşekkür ederiz.';
+      } catch (err) {
+        statusEl.style.color = 'var(--red)';
+        statusEl.innerText = 'Gönderilemedi, internet bağlantınızı kontrol edin.';
+      } finally {
+        btnSend.disabled = false;
+        btnSend.innerText = '📩 Öneriyi Gönder';
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>
