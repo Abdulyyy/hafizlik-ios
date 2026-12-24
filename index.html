@@ -114,6 +114,46 @@
     background:rgba(0,0,0,0.35);color:var(--ink);font-size:12px;outline:none;
   }
   .suggest-status{font-size:11px;text-align:center;min-height:16px;color:var(--green);}
+    .home-action-pair{width:100%;max-width:330px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+  .home-mini-pill{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(135deg,rgba(255,255,255,0.06),var(--panel-soft));
+    border:1px solid var(--line);border-radius:12px;padding:9px 10px;
+    color:var(--gold-soft);font-size:11.5px;font-weight:bold;cursor:pointer;
+  }
+  .home-mini-pill:active{transform:scale(0.97);border-color:var(--gold);}
+  .home-mini-pill.new-badge-wrap{position:relative;}
+  .mini-new-dot{
+    font-size:8px;padding:1px 5px;border-radius:6px;
+    background:var(--green);color:#031412;font-weight:bold;letter-spacing:0.3px;
+  }
+  .support-chat-box{
+    max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;
+    padding:8px;border-radius:10px;background:rgba(0,0,0,0.34);border:1px solid var(--line);
+  }
+  .chat-msg{padding:7px 10px;border-radius:10px;font-size:11.5px;line-height:1.4;max-width:90%;}
+  .chat-msg.bot{align-self:flex-start;background:rgba(63,184,143,0.16);border:1px solid rgba(63,184,143,0.32);color:var(--ink);}
+  .chat-msg.user{align-self:flex-end;background:rgba(227,178,78,0.22);border:1px solid rgba(227,178,78,0.42);color:#fff;}
+  .support-chips{display:flex;flex-wrap:wrap;gap:5px;}
+  .support-chip{
+    font-size:10px;padding:5px 8px;border-radius:8px;cursor:pointer;
+    background:rgba(255,255,255,0.05);border:1px solid var(--line);color:var(--gold-soft);
+  }
+  .support-chip:active{background:rgba(227,178,78,0.2);}
+  .support-input-row{display:flex;gap:6px;}
+  .support-input-row input{
+    flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(0,0,0,0.38);color:var(--ink);font-size:12px;outline:none;
+  }
+  .support-input-row input:focus{border-color:var(--gold);}
+  .changelog-list{max-height:270px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
+  .changelog-item{
+    background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:11px;
+    padding:9px 11px;display:flex;gap:9px;align-items:flex-start;
+  }
+  .changelog-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+  .changelog-title{font-size:11.5px;font-weight:bold;color:var(--gold-soft);margin-bottom:2px;}
+  .changelog-desc{font-size:10.5px;color:var(--ink-dim);line-height:1.35;}
     .hadith-banner{
     width:100%;max-width:330px;background:linear-gradient(135deg,rgba(227,178,78,0.12),rgba(10,42,38,0.85));
     border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:8px;text-align:center;
@@ -349,7 +389,11 @@
   .speed-ticks{display:flex;justify-content:space-between;font-size:8px;color:var(--ink-dim);}
   .speed-ticks span.active{color:var(--gold-soft);font-weight:bold;}
   
-  .repeat-option-block{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:12px;padding:10px;}
+  .rep-stepper{display:flex;align-items:center;gap:6px;}
+  .rep-step-btn{width:30px;height:30px;border-radius:9px;border:1px solid var(--gold);background:rgba(227,178,78,0.16);color:var(--gold-soft);font-size:17px;font-weight:bold;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .rep-step-btn:active{transform:scale(0.92);background:var(--gold);color:#031412;}
+  .rep-step-input{width:62px;text-align:center;font-size:12.5px;font-weight:bold;color:#fff;background:rgba(0,0,0,0.42);border:1px solid var(--line);border-radius:8px;padding:5px 4px;outline:none;font-variant-numeric:tabular-nums;}.rep-step-input:focus{border-color:var(--gold);}
+    .repeat-option-block{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:12px;padding:10px;}
   .repeat-option-title{font-size:11.5px;font-weight:bold;color:var(--gold-soft);display:flex;justify-content:space-between;align-items:center;}
   .pill-group{display:flex;gap:4px;width:100%;margin-top:4px;}
   .pill-choice{flex:1;padding:7px 2px;background:rgba(255,255,255,0.06);border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);font-size:11px;font-weight:bold;text-align:center;cursor:pointer;}
@@ -476,10 +520,16 @@
         <div class="voice-banner-icon">💡</div>
         <div>
           <div class="voice-banner-title">ÖNERİ &amp; FİKİR GÖNDER</div>
-          <div class="voice-banner-sub">Eklenmesini istediğin özellikleri yaz, sadece geliştirici görsün</div>
+          <div class="voice-banner-sub">Önerilerini ve fikirlerini buradan iletebilirsin</div>
         </div>
       </div>
       <div class="voice-banner-arrow" style="font-size:14px;color:var(--gold-soft);font-weight:bold;">➔</div>
+    </div>
+
+    <!-- 💬 DESTEK & ✨ YENİLİKLER (SADECE ANA MENÜ) -->
+    <div class="home-action-pair">
+      <button class="home-mini-pill" id="btnOpenSupport">💬 Destek</button>
+      <button class="home-mini-pill new-badge-wrap" id="btnOpenWhatsNew">✨ Yenilikler <span class="mini-new-dot">YENİ</span></button>
     </div>
 
     <!-- 📜 GÜNÜN HADİSİ -->
@@ -520,7 +570,7 @@
       </div>
 
       <div class="audio-bar">
-        <div class="audio-play-btn" id="btnPlay">▶</div>
+        <div class="audio-play-btn" id="btnPlay" aria-label="Oynat / Duraklat"><svg viewBox="0 0 24 24" width="17" height="17" fill="#1f1604"><polygon points="6,4 20,12 6,20"/></svg></div>
         <div class="audio-info">
           <div class="audio-reciter" id="audioReciterName">İshak Danış (Canlı Sunucu)</div>
           <div class="audio-status" id="audioStatus">Dinlemek istediğin ayete dokun</div>
@@ -721,6 +771,7 @@
           <select class="city-select" id="selDistrict" title="İlçe Seçin"></select>
         </div>
         <button class="gps-btn-full" id="btnGps">📍 Otomatik Konum Bul</button>
+        <div style="font-size:10px;color:var(--ink-dim);text-align:center;line-height:1.35;margin-top:2px;">Konumunuzun otomatik bulunması için telefonunuzun <b>Konum (GPS)</b> özelliğini açın.</div>
       </div>
 
       <div class="next-prayer-hero">
@@ -776,29 +827,71 @@
   <!-- TEKRAR MODALI -->
   <div class="settings-modal" id="repeatModal">
     <div class="modal-title-row"><span>🔁 HAFIZLIK TEKRAR MOTORU</span><span class="btn-close" style="cursor:pointer;">✕</span></div>
+
     <div class="repeat-option-block">
-      <div class="repeat-option-title"><span>Tek Ayet Tekrarı</span><span id="lblAyahRepeatState" style="color:var(--green);font-size:10.5px;">1x (Normal)</span></div>
+      <div class="repeat-option-title">
+        <div>
+          <div style="font-size:12px;color:var(--gold-soft);">Ayet Tekrarı</div>
+          <div style="font-size:9px;color:var(--ink-dim);font-weight:normal;">Her ayet kaç defa okunsun?</div>
+        </div>
+        <div class="rep-stepper">
+          <button class="rep-step-btn" id="btnAyahRepMinus" aria-label="Ayet tekrarını azalt">−</button>
+          <input type="text" inputmode="numeric" class="rep-step-input" id="lblAyahRepeatState" value="1x" aria-label="Ayet tekrar sayısı">
+          <button class="rep-step-btn" id="btnAyahRepPlus" aria-label="Ayet tekrarını artır">+</button>
+        </div>
+      </div>
       <div class="pill-group" id="ayahRepeatPills">
         <div class="pill-choice active" data-count="1">1x</div>
         <div class="pill-choice" data-count="3">3x</div>
         <div class="pill-choice" data-count="5">5x</div>
         <div class="pill-choice" data-count="10">10x</div>
-        <div class="pill-choice" data-count="999">Sonsuz (∞)</div>
+        <div class="pill-choice" data-count="999">∞</div>
       </div>
     </div>
-    <div class="calib-row" style="background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:12px;padding:10px;">
-      <div><div style="font-weight:bold;font-size:12px;color:var(--gold-soft);">Sayfa Tekrarı (Döngü)</div><div style="font-size:9.5px;color:var(--ink-dim);">Sayfa bitince sonrakine geçmez, baştan okur</div></div>
-      <button class="calib-btn" id="btnTogglePageRepeat">Kapalı</button>
-    </div>
+
     <div class="repeat-option-block">
-      <div class="repeat-option-title"><span>📖 Sure Dinleme</span><span id="lblSurahListenState" style="color:var(--green);font-size:10.5px;">Kapalı</span></div>
-      <div class="pill-group" id="surahListenPills">
-        <div class="pill-choice active" data-mode="off">Kapalı</div>
-        <div class="pill-choice" data-mode="once">1x (Bitince Dur)</div>
-        <div class="pill-choice" data-mode="loop">Döngü (∞)</div>
+      <div class="repeat-option-title">
+        <div>
+          <div style="font-size:12px;color:var(--gold-soft);">Sayfa Tekrarı</div>
+          <div style="font-size:9px;color:var(--ink-dim);font-weight:normal;">Bu sayfa kaç defa baştan okunsun?</div>
+        </div>
+        <div class="rep-stepper">
+          <button class="rep-step-btn" id="btnPageRepMinus" aria-label="Sayfa tekrarını azalt">−</button>
+          <input type="text" inputmode="numeric" class="rep-step-input" id="lblPageRepeatState" value="Kapalı" aria-label="Sayfa tekrar sayısı">
+          <button class="rep-step-btn" id="btnPageRepPlus" aria-label="Sayfa tekrarını artır">+</button>
+        </div>
       </div>
-      <button class="calib-btn" id="btnPlaySurahFromStart" style="width:100%;margin-top:8px;padding:8px;font-size:11px;">▶ Bulunulan Sureyi Baştan Dinle</button>
+      <div class="pill-group" id="pageRepeatPills">
+        <div class="pill-choice active" data-count="0">Kapalı</div>
+        <div class="pill-choice" data-count="1">1x</div>
+        <div class="pill-choice" data-count="3">3x</div>
+        <div class="pill-choice" data-count="5">5x</div>
+        <div class="pill-choice" data-count="999">∞</div>
+      </div>
     </div>
+
+    <div class="repeat-option-block">
+      <div class="repeat-option-title">
+        <div>
+          <div style="font-size:12px;color:var(--gold-soft);">📖 Sure Dinleme &amp; Tekrarı</div>
+          <div style="font-size:9px;color:var(--ink-dim);font-weight:normal;">Sureyi tek parça halinde kesintisiz okur</div>
+        </div>
+        <div class="rep-stepper">
+          <button class="rep-step-btn" id="btnSurahRepMinus" aria-label="Sure tekrarını azalt">−</button>
+          <input type="text" inputmode="numeric" class="rep-step-input" id="lblSurahListenState" value="Kapalı" aria-label="Sure tekrar sayısı">
+          <button class="rep-step-btn" id="btnSurahRepPlus" aria-label="Sure tekrarını artır">+</button>
+        </div>
+      </div>
+      <div class="pill-group" id="surahListenPills">
+        <div class="pill-choice active" data-count="0">Kapalı</div>
+        <div class="pill-choice" data-count="1">1x</div>
+        <div class="pill-choice" data-count="3">3x</div>
+        <div class="pill-choice" data-count="5">5x</div>
+        <div class="pill-choice" data-count="999">∞</div>
+      </div>
+      <button class="calib-btn" id="btnPlaySurahFromStart" style="width:100%;margin-top:6px;padding:8px;font-size:11px;">▶ Bulunulan Sureyi Baştan Dinle</button>
+    </div>
+
     <div class="repeat-option-block">
       <div class="repeat-option-title"><span>Seçilen Ayetler Aralığı (A-B)</span><button class="calib-btn" id="btnToggleRangeRepeat" style="padding:4px 8px;font-size:10px;">Kapalı</button></div>
       <div class="range-select-row" id="rangeSelectRow" style="opacity:0.5;pointer-events:none;">
@@ -895,7 +988,7 @@
   <div class="settings-modal" id="suggestionsModal">
     <div class="modal-title-row"><span id="suggestModalTitle" style="cursor:pointer;">💡 ÖNERİ &amp; GÖRÜŞ GÖNDER</span><span class="btn-close" style="cursor:pointer;">✕</span></div>
     <div style="font-size:11px;color:var(--ink-dim);line-height:1.4;">
-      Uygulamaya eklenmesini istediğin bir özellik veya iyileştirme fikrini yazabilirsin. Mesajın gizli olarak yalnızca geliştiriciye iletilir.
+      Uygulamaya eklenmesini istediğin bir özellik veya iyileştirme fikrini buraya yazıp gönderebilirsin.
     </div>
     <div class="pill-group" id="suggestCatPills">
       <div class="pill-choice active" data-cat="Yeni Özellik">✨ Yeni Özellik</div>
@@ -912,6 +1005,65 @@
         <button class="calib-btn" id="btnRefreshInbox" style="padding:3px 8px;font-size:10px;">↻ Yenile</button>
       </div>
       <div id="devInboxList" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:11px;"></div>
+    </div>
+  </div>
+
+  <!-- 💬 AKILLI DESTEK MODALI -->
+  <div class="settings-modal" id="supportModal">
+    <div class="modal-title-row"><span>💬 DESTEK ASİSTANI</span><span class="btn-close" style="cursor:pointer;">✕</span></div>
+    <div class="support-chat-box" id="supportChatBox">
+      <div class="chat-msg bot">Selam! Hafızlık Yapıyorum ile ilgili merak ettiğin bir şey varsa aşağıdan seçebilir veya doğrudan yazabilirsin.</div>
+    </div>
+    <div class="support-chips" id="supportChips">
+      <span class="support-chip" data-q="Sure nasıl seçilir?">Sure nasıl seçilir?</span>
+      <span class="support-chip" data-q="Tekrar nasıl ayarlanır?">Tekrar ayarı</span>
+      <span class="support-chip" data-q="Ayet gizleme nedir?">Ayet gizleme</span>
+      <span class="support-chip" data-q="Sesli ayet bulucu">Sesli bulucu</span>
+      <span class="support-chip" data-q="Konum bulmuyor">Konum sorunu</span>
+      <span class="support-chip" data-q="iPhone'a nasıl kurulur?">iPhone kurulum</span>
+    </div>
+    <div class="support-input-row">
+      <input type="text" id="inputSupportQuery" placeholder="Sorunu yaz... (Örn: sure nasıl dinlenir?)">
+      <button class="calib-btn active" id="btnSendSupport" style="padding:8px 12px;font-size:12px;">Sor</button>
+    </div>
+  </div>
+
+  <!-- ✨ YENİLİKLER MODALI -->
+  <div class="settings-modal" id="whatsNewModal">
+    <div class="modal-title-row"><span>✨ NELER YENİ? <span style="font-size:10px;color:var(--green);margin-left:4px;">v1.7</span></span><span class="btn-close" style="cursor:pointer;">✕</span></div>
+    <div class="changelog-list">
+      <div class="changelog-item">
+        <div class="changelog-icon">▶️</div>
+        <div><div class="changelog-title">Yeni Oynat / Duraklat Simgeleri</div><div class="changelog-desc">Dinleme çubuğundaki emoji simgeler yerine daha sade ve net vektör ikonlar eklendi.</div></div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-icon">💬</div>
+        <div><div class="changelog-title">Ana Menü Destek Asistanı</div><div class="changelog-desc">Tüm uygulama özellikleri ve sık sorulan sorunlar için anında yanıt veren destek bölümü eklendi.</div></div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-icon">🔁</div>
+        <div><div class="changelog-title">Gelişmiş Tekrar Motoru (− / + ve Elle Giriş)</div><div class="changelog-desc">Ayet, Sayfa ve Sure tekrarları artık − / + tuşlarıyla veya sayıya dokunup elle yazılarak ayarlanabiliyor.</div></div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-icon">📖</div>
+        <div><div class="changelog-title">Tek Parça Sure Dinleme &amp; 3D Çark</div><div class="changelog-desc">Sure Dinleme artık sayfa bölünmeden baştan sona çalıyor; üst çubuktaki çarkla sayfa ve sureye hızla geçilebilir.</div></div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-icon">👁️</div>
+        <div><div class="changelog-title">Ayet Gizleme &amp; Tilavet Secdesi</div><div class="changelog-desc">Ezber testi için ayetlerin ilk kelimeleri açık kalıp devamı gizlenir; secde sayfalarında ortada ۩ simgesi belirir.</div></div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-icon">✅</div>
+        <div><div class="changelog-title">İslam Subhi &amp; Sade Beyaz Tema</div><div class="changelog-desc">Arap hocalara İslam Subhi (tam sure), arka plan temalarına Sade Beyaz eklendi.</div></div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-icon">✅</div>
+        <div><div class="changelog-title">Sayfa Sayfa Ezberim &amp; 7 Tema</div><div class="changelog-desc">604 sayfa bazlı ilerleme takibi, toplu sayfa aralığı işaretleme ve 6 farklı renk teması eklendi.</div></div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-icon">🧭</div>
+        <div><div class="changelog-title">Kıble Pusulası &amp; Konum İyileştirmeleri</div><div class="changelog-desc">Pusula ekranından çıkınca titreşimin sürmesi düzeltildi; il/ilçe otomatik tespiti güçlendirildi.</div></div>
+      </div>
     </div>
   </div>
 
@@ -938,6 +1090,7 @@
     'davut_kaya': { id: 'davut_kaya', name: 'Davut Kaya', cat: 'tr', badge: 'DİYANET RADYO / HACI BAYRAM', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'abdullah_altun': { id: 'abdullah_altun', name: 'Hafız Abdullah Altun', cat: 'tr', badge: 'İSTANBUL EKOLÜ / TERTİL', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'tayyar_altikulac': { id: 'tayyar_altikulac', name: 'Dr. Tayyar Altıkulaç', cat: 'tr', badge: 'ESKİ DİYANET İŞLERİ BAŞKANI', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'islam_sobhi': { id: 'islam_sobhi', name: 'İslam Subhi', cat: 'ar', isFullSurah: true, badge: 'MISIR / TAM SURE · HUŞÛ', getUrl: (s, a) => `https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/${String(s).padStart(3,'0')}.mp3` },
     'yasser_dossari': { id: 'yasser_dossari', name: 'Yasser Al-Dosari', cat: 'ar', badge: 'MESCİD-İ HARAM / KÂBE İMAMI', getUrl: (s, a) => `https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'maher_muaiqly': { id: 'maher_muaiqly', name: 'Maher Al-Muaiqly', cat: 'ar', badge: 'MESCİD-İ HARAM / KÂBE İMAMI', getUrl: (s, a) => `https://everyayah.com/data/MaherAlMuaiqly128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'luhaidan': { id: 'luhaidan', name: 'Muhammad Al-Luhaidan', cat: 'ar', badge: 'RİYAD / HUŞÛ & TİLAVET', getUrl: (s, a) => `https://everyayah.com/data/Al-Luhaidan_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
@@ -978,11 +1131,13 @@
     rangeSurah: 1, rangeStart: 1, rangeEnd: 7, rangeAyahs: [], userAudioBlob: null, mistakeCount: 1
   };
 
-  const repeatEngine = { ayahRepeatLimit: 1, ayahPlayedTimes: 0, pageRepeatActive: false, surahListenMode: "off", rangeRepeatActive: false, rangeStartIdx: 0, rangeEndIdx: 0 };
+  const repeatEngine = { ayahRepeatLimit: 1, ayahPlayedTimes: 0, pageRepeatLimit: 0, pagePlayedTimes: 0, surahRepeatLimit: 0, surahPlayedTimes: 0, rangeRepeatActive: false, rangeStartIdx: 0, rangeEndIdx: 0 };
 
   const audio = document.getElementById('player');
   const preloader = document.getElementById('preloader');
   const btnPlay = document.getElementById('btnPlay');
+  const ICON_PLAY_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="#1f1604"><polygon points="6,4 20,12 6,20"/></svg>';
+  const ICON_PAUSE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="#1f1604"><rect x="6" y="4" width="4.5" height="16" rx="1.4"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.4"/></svg>';
   const audioStatus = document.getElementById('audioStatus');
   const audioReciterName = document.getElementById('audioReciterName');
   const quranText = document.getElementById('quranText');
@@ -1025,21 +1180,76 @@
   document.getElementById('btnBackSearch').onclick = () => { if (typeof stopVoiceSearch === 'function') stopVoiceSearch(); switchScreen(homeScreen, false); history.back(); };
   document.getElementById('btnBackTeyit').onclick = () => { stopUserRecording(); switchScreen(homeScreen, false); history.back(); };
 
+  state.surahMode = false;
+  state.surahModeNumber = null;
+
   async function loadPage(pageNumber, targetAyahNumber = null, targetSurahNumber = null) {
-    pauseAudio(); state.currentAyahIdx = 0; repeatEngine.ayahPlayedTimes = 0;
+    pauseAudio();
+    state.surahMode = false;
+    state.surahModeNumber = null;
+    state.currentAyahIdx = 0;
+    repeatEngine.ayahPlayedTimes = 0;
+    repeatEngine.pagePlayedTimes = 0;
     quranText.innerHTML = '<div style="text-align:center;margin-top:40px;color:var(--gold-soft);">Sayfa yükleniyor...</div>';
     let apiPage = pageNumber;
     if (state.diyanetOffset && pageNumber > 1 && pageNumber < 604) apiPage = pageNumber + 1;
 
     try {
-      const res = await fetch(`https://api.alquran.cloud/v1/page/${apiPage}/quran-uthmani`);
-      const data = await res.json();
-      state.ayahs = data.data.ayahs;
+      let res = await fetch(`https://api.alquran.cloud/v1/page/${apiPage}/quran-uthmani`);
+      let data = await res.json();
+      let ayahs = (data && data.data && data.data.ayahs) ? data.data.ayahs : [];
+
+      // Eğer belirli bir sure arandıysa ve +1 Diyanet kaydırması yüzünden o sayfada değilse gerçek sayfasını çek
+      if (targetSurahNumber && !ayahs.some(a => a.surah.number === targetSurahNumber)) {
+        const sRes = await fetch(`https://api.alquran.cloud/v1/surah/${targetSurahNumber}/quran-uthmani`);
+        const sData = await sRes.json();
+        const firstAyah = sData && sData.data && sData.data.ayahs && sData.data.ayahs[0];
+        if (firstAyah && firstAyah.page) {
+          apiPage = firstAyah.page;
+          state.currentPage = apiPage;
+          res = await fetch(`https://api.alquran.cloud/v1/page/${apiPage}/quran-uthmani`);
+          data = await res.json();
+          ayahs = (data && data.data && data.data.ayahs) ? data.data.ayahs : [];
+        }
+      }
+
+      state.ayahs = ayahs;
       renderQuranPage(state.ayahs, targetAyahNumber, targetSurahNumber);
       const headerAyah = (targetSurahNumber && state.ayahs.find(a => a.surah.number === targetSurahNumber)) || state.ayahs[0];
-      updateHeader(headerAyah);
+      if (headerAyah) updateHeader(headerAyah);
       populateRangeDropdowns();
     } catch (e) { quranText.innerHTML = "Bağlantı hatası."; }
+  }
+
+  async function loadSurahForListening(surahNum) {
+    pauseAudio();
+    state.surahMode = true;
+    state.surahModeNumber = surahNum;
+    state.currentAyahIdx = 0;
+    repeatEngine.ayahPlayedTimes = 0;
+    repeatEngine.surahPlayedTimes = 0;
+    quranText.innerHTML = '<div style="text-align:center;margin-top:40px;color:var(--gold-soft);">Sure yükleniyor...</div>';
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/quran-uthmani`);
+      const data = await res.json();
+      if (data && data.code === 200 && data.data && data.data.ayahs && data.data.ayahs.length) {
+        state.ayahs = data.data.ayahs.map(a => ({
+          ...a,
+          surah: { number: data.data.number, name: data.data.name }
+        }));
+        if (state.ayahs[0].page) state.currentPage = state.ayahs[0].page;
+        renderQuranPage(state.ayahs, 1, surahNum);
+        updateHeader(state.ayahs[0]);
+        populateRangeDropdowns();
+        state.currentAyahIdx = 0;
+        return true;
+      }
+      quranText.innerHTML = "Sure yüklenemedi.";
+      return false;
+    } catch (e) {
+      quranText.innerHTML = "Bağlantı hatası.";
+      return false;
+    }
   }
 
   const sajdaCenterLogo = document.getElementById('sajdaCenterLogo');
@@ -1124,6 +1334,7 @@
     const ayah = state.ayahs[idx];
     const reciterObj = RECITERS[state.reciter] || RECITERS['ishak_danis'];
     const sesUrl = reciterObj.getUrl(ayah.surah.number, ayah.numberInSurah);
+    if (reciterObj.isFullSurah && audio.src === sesUrl && !audio.paused) return;
 
     document.querySelectorAll('.ayah-span').forEach(el => el.classList.remove('playing'));
     const activeSpan = document.getElementById(`ayah-${idx}`);
@@ -1135,24 +1346,35 @@
     document.getElementById('lblSure').innerText = TURKISH_SURAHS[ayah.surah.number] || '';
     document.getElementById('lblAyet').innerText = ayah.numberInSurah;
     document.getElementById('lblCuz').innerText = ayah.juz;
+    if (state.surahMode && ayah.page) {
+      state.currentPage = ayah.page;
+      document.getElementById('lblSayfa').innerText = ayah.page;
+    }
     audioReciterName.innerText = reciterObj.name;
     
     let repeatInfo = "";
-    if (repeatEngine.ayahRepeatLimit > 1) repeatInfo = ` [Tekrar: ${repeatEngine.ayahPlayedTimes + 1}/${repeatEngine.ayahRepeatLimit === 999 ? '∞' : repeatEngine.ayahRepeatLimit}]`;
+    if (repeatEngine.ayahRepeatLimit > 1) repeatInfo = ` [Ayet ${repeatEngine.ayahPlayedTimes + 1}/${repeatEngine.ayahRepeatLimit === 999 ? '∞' : repeatEngine.ayahRepeatLimit}]`;
     else if (repeatEngine.rangeRepeatActive) repeatInfo = " [Aralık]";
-    else if (repeatEngine.surahListenMode === "once") repeatInfo = " [Sure]";
-    else if (repeatEngine.surahListenMode === "loop") repeatInfo = " [Sure ∞]";
-    else if (repeatEngine.pageRepeatActive) repeatInfo = " [Sayfa]";
+    else if (repeatEngine.surahRepeatLimit > 0) repeatInfo = ` [Sure ${repeatEngine.surahPlayedTimes + 1}/${repeatEngine.surahRepeatLimit === 999 ? '∞' : repeatEngine.surahRepeatLimit}]`;
+    else if (repeatEngine.pageRepeatLimit > 0) repeatInfo = ` [Sayfa ${repeatEngine.pagePlayedTimes + 1}/${repeatEngine.pageRepeatLimit === 999 ? '∞' : repeatEngine.pageRepeatLimit}]`;
 
     audio.src = sesUrl;
     audio.playbackRate = state.speed;
 
     audio.play().then(() => {
-      state.isPlaying = true; btnPlay.innerText = '⏸';
+      state.isPlaying = true; btnPlay.innerHTML = ICON_PAUSE_SVG;
       const sName = TURKISH_SURAHS[ayah.surah.number];
-      audioStatus.innerText = `Okunuyor: ${sName} / ${ayah.numberInSurah}. Ayet${repeatInfo}`;
-      preloadNext(idx + 1);
-    }).catch(() => { audioStatus.innerText = "Yüklenemedi, tekrar dokunun."; });
+      if (reciterObj.isFullSurah) {
+        audioStatus.innerText = `Okunuyor: ${sName} Suresi (Tam Sure)`;
+      } else {
+        audioStatus.innerText = `Okunuyor: ${sName} / ${ayah.numberInSurah}. Ayet${repeatInfo}`;
+        preloadNext(idx + 1);
+      }
+    }).catch(() => {
+      audioStatus.innerText = reciterObj.isFullSurah
+        ? "Bu sure İslam Subhi arşivinde yok veya bağlantı hatası."
+        : "Yüklenemedi, tekrar dokunun.";
+    });
   }
 
   function preloadNext(nextIdx) {
@@ -1163,11 +1385,26 @@
     }
   }
 
-  function pauseAudio() { audio.pause(); state.isPlaying = false; btnPlay.innerText = '▶'; audioStatus.innerText = 'Duraklatıldı'; }
+  function pauseAudio() { audio.pause(); state.isPlaying = false; btnPlay.innerHTML = ICON_PLAY_SVG; audioStatus.innerText = 'Duraklatıldı'; }
 
   audio.onended = () => {
+    const curRec = RECITERS[state.reciter];
+    if (curRec && curRec.isFullSurah) {
+      if (repeatEngine.surahRepeatLimit === 999 || (repeatEngine.surahRepeatLimit > 0 && ++repeatEngine.surahPlayedTimes < repeatEngine.surahRepeatLimit)) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      } else {
+        repeatEngine.surahPlayedTimes = 0;
+        pauseAudio();
+        audioStatus.innerText = 'Sure tamamlandı';
+      }
+      return;
+    }
     repeatEngine.ayahPlayedTimes++;
-    if (repeatEngine.ayahPlayedTimes < repeatEngine.ayahRepeatLimit) { playAyah(state.currentAyahIdx); return; }
+    if (repeatEngine.ayahPlayedTimes < repeatEngine.ayahRepeatLimit) {
+      playAyah(state.currentAyahIdx);
+      return;
+    }
     repeatEngine.ayahPlayedTimes = 0;
 
     if (repeatEngine.rangeRepeatActive) {
@@ -1176,61 +1413,67 @@
       return;
     }
 
-    const curAyah = state.ayahs[state.currentAyahIdx];
-    const curSurahNum = curAyah ? curAyah.surah.number : 1;
+    // Sure Dinleme / Sure Tekrarı aktifse tüm sureyi tek parça halinde oynat (sayfa karışmaz!)
+    if (repeatEngine.surahRepeatLimit > 0) {
+      const curAyah = state.ayahs[state.currentAyahIdx];
+      const curSurahNum = state.surahModeNumber || (curAyah ? curAyah.surah.number : 1);
 
-    if (repeatEngine.surahListenMode !== "off") {
-      const nextIdx = state.currentAyahIdx + 1;
-      if (nextIdx < state.ayahs.length) {
-        if (state.ayahs[nextIdx].surah.number === curSurahNum) {
-          state.currentAyahIdx = nextIdx;
-          playAyah(nextIdx);
-        } else {
-          if (repeatEngine.surahListenMode === "loop") {
-            const sp = SURAH_START_PAGES[curSurahNum];
-            state.currentPage = sp;
-            loadPage(sp, 1, curSurahNum).then(() => { playAyah(state.currentAyahIdx); });
-          } else {
-            pauseAudio();
-            audioStatus.innerText = `${TURKISH_SURAHS[curSurahNum]} Suresi tamamlandı`;
-          }
-        }
-      } else if (state.currentPage < 604) {
-        const prevPage = state.currentPage;
-        state.currentPage++;
-        loadPage(state.currentPage).then(() => {
-          if (state.ayahs.length && state.ayahs[0].surah.number === curSurahNum) {
-            state.currentAyahIdx = 0;
-            playAyah(0);
-          } else if (repeatEngine.surahListenMode === "loop") {
-            const sp = SURAH_START_PAGES[curSurahNum];
-            state.currentPage = sp;
-            loadPage(sp, 1, curSurahNum).then(() => { playAyah(state.currentAyahIdx); });
-          } else {
-            state.currentPage = prevPage;
-            loadPage(prevPage).then(() => {
+      if (!state.surahMode) {
+        const startAyahNum = curAyah ? curAyah.numberInSurah : 1;
+        loadSurahForListening(curSurahNum).then(ok => {
+          if (!ok) return;
+          const idx = Math.max(0, state.ayahs.findIndex(a => a.numberInSurah === startAyahNum));
+          state.currentAyahIdx = idx + 1 < state.ayahs.length ? idx + 1 : 0;
+          if (idx + 1 >= state.ayahs.length) {
+            repeatEngine.surahPlayedTimes++;
+            if (repeatEngine.surahRepeatLimit === 999 || repeatEngine.surahPlayedTimes < repeatEngine.surahRepeatLimit) {
+              state.currentAyahIdx = 0; playAyah(0);
+            } else {
+              repeatEngine.surahPlayedTimes = 0;
               pauseAudio();
               audioStatus.innerText = `${TURKISH_SURAHS[curSurahNum]} Suresi tamamlandı`;
-            });
+            }
+          } else {
+            playAyah(state.currentAyahIdx);
           }
         });
+        return;
+      }
+
+      if (state.currentAyahIdx + 1 < state.ayahs.length) {
+        state.currentAyahIdx++;
+        playAyah(state.currentAyahIdx);
       } else {
-        if (repeatEngine.surahListenMode === "loop") {
-          const sp = SURAH_START_PAGES[curSurahNum];
-          state.currentPage = sp;
-          loadPage(sp, 1, curSurahNum).then(() => { playAyah(state.currentAyahIdx); });
+        repeatEngine.surahPlayedTimes++;
+        if (repeatEngine.surahRepeatLimit === 999 || repeatEngine.surahPlayedTimes < repeatEngine.surahRepeatLimit) {
+          state.currentAyahIdx = 0;
+          playAyah(0);
         } else {
+          repeatEngine.surahPlayedTimes = 0;
           pauseAudio();
-          audioStatus.innerText = `${TURKISH_SURAHS[curSurahNum]} Suresi tamamlandı`;
+          audioStatus.innerText = `${TURKISH_SURAHS[curSurahNum]} Suresi tamamlandı (${repeatEngine.surahRepeatLimit}x)`;
         }
       }
       return;
     }
 
-    if (state.currentAyahIdx + 1 < state.ayahs.length) { state.currentAyahIdx++; playAyah(state.currentAyahIdx); }
-    else {
-      if (repeatEngine.pageRepeatActive) { state.currentAyahIdx = 0; playAyah(0); }
-      else if (state.currentPage < 604) { state.currentPage++; loadPage(state.currentPage).then(() => { state.currentAyahIdx = 0; playAyah(0); }); }
+    // Normal Sayfa İlerleyişi & Sayfa Tekrarı
+    if (state.currentAyahIdx + 1 < state.ayahs.length) {
+      state.currentAyahIdx++;
+      playAyah(state.currentAyahIdx);
+    } else if (repeatEngine.pageRepeatLimit > 0) {
+      repeatEngine.pagePlayedTimes++;
+      if (repeatEngine.pageRepeatLimit === 999 || repeatEngine.pagePlayedTimes < repeatEngine.pageRepeatLimit) {
+        state.currentAyahIdx = 0;
+        playAyah(0);
+      } else {
+        repeatEngine.pagePlayedTimes = 0;
+        pauseAudio();
+        audioStatus.innerText = `Sayfa ${state.currentPage} tekrarı tamamlandı (${repeatEngine.pageRepeatLimit}x)`;
+      }
+    } else if (state.currentPage < 604) {
+      state.currentPage++;
+      loadPage(state.currentPage).then(() => { state.currentAyahIdx = 0; playAyah(0); });
     }
   };
 
@@ -1253,7 +1496,7 @@
   const repeatModal = document.getElementById('repeatModal');
   const overlay = document.getElementById('overlay');
 
-  const homeSettingsModal = document.getElementById('homeSettingsModal'); const suggestionsModal = document.getElementById('suggestionsModal'); function closeAllModals() { pagePop.classList.remove('active'); settingsModal.classList.remove('active'); repeatModal.classList.remove('active'); if (homeSettingsModal) homeSettingsModal.classList.remove('active'); if (suggestionsModal) suggestionsModal.classList.remove('active'); overlay.classList.remove('active'); }
+  const homeSettingsModal = document.getElementById('homeSettingsModal'); const suggestionsModal = document.getElementById('suggestionsModal'); const supportModal = document.getElementById('supportModal'); const whatsNewModal = document.getElementById('whatsNewModal'); function closeAllModals() { if (supportModal) supportModal.classList.remove('active'); if (whatsNewModal) whatsNewModal.classList.remove('active'); pagePop.classList.remove('active'); settingsModal.classList.remove('active'); repeatModal.classList.remove('active'); if (homeSettingsModal) homeSettingsModal.classList.remove('active'); if (suggestionsModal) suggestionsModal.classList.remove('active'); overlay.classList.remove('active'); }
   const WHEEL_ITEM_H = 36;
   const pageWheelList = document.getElementById('pageWheelList');
   const surahWheelList = document.getElementById('surahWheelList');
@@ -1468,60 +1711,105 @@
     });
   }
 
-  // TEKRAR
-  const ayahRepeatPills = document.querySelectorAll('#ayahRepeatPills .pill-choice');
-  const lblAyahRepeat = document.getElementById('lblAyahRepeatState');
+  // TEKRAR (AYET, SAYFA, SURE +/- ARTTIRMA & AZALTMA)
   const repeatBadge = document.getElementById('repeatActiveBadge');
-
-  ayahRepeatPills.forEach(pill => {
-    pill.onclick = () => {
-      ayahRepeatPills.forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
-      const count = parseInt(pill.dataset.count);
-      repeatEngine.ayahRepeatLimit = count; repeatEngine.ayahPlayedTimes = 0;
-      lblAyahRepeat.innerText = count === 1 ? '1x (Normal)' : (count === 999 ? 'Sonsuz (∞)' : `${count} Defa`);
-      updateRepeatButtonBadge();
-    };
-  });
-
-  const surahListenPills = document.querySelectorAll('#surahListenPills .pill-choice');
+  const lblAyahRepeat = document.getElementById('lblAyahRepeatState');
+  const lblPageRepeat = document.getElementById('lblPageRepeatState');
   const lblSurahListen = document.getElementById('lblSurahListenState');
+  const ayahRepeatPills = document.querySelectorAll('#ayahRepeatPills .pill-choice');
+  const pageRepeatPills = document.querySelectorAll('#pageRepeatPills .pill-choice');
+  const surahListenPills = document.querySelectorAll('#surahListenPills .pill-choice');
 
-  function setSurahListenMode(mode) {
-    repeatEngine.surahListenMode = mode;
-    surahListenPills.forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
-    lblSurahListen.innerText = mode === 'off' ? 'Kapalı' : (mode === 'once' ? '1x (Bitince Dur)' : 'Döngü (∞)');
-    if (mode !== 'off' && repeatEngine.pageRepeatActive) {
-      repeatEngine.pageRepeatActive = false;
-      btnPageRepeat.classList.remove('active');
-      btnPageRepeat.innerText = 'Kapalı';
+  function formatRepLabel(val, zeroLabel = 'Kapalı') {
+    if (val === 0) return zeroLabel;
+    if (val === 999) return 'Sonsuz (∞)';
+    return `${val}x`;
+  }
+
+  function stepValue(cur, dir, minVal) {
+    if (dir > 0) {
+      if (cur === 999) return 999;
+      return Math.min(998, cur + 1);
+    } else {
+      if (cur === 999) return 20;
+      return Math.max(minVal, cur - 1);
+    }
+  }
+
+  function bindEditableRepeat(inputEl, minVal, setter, getter) {
+    inputEl.addEventListener('focus', () => {
+      const cur = getter();
+      inputEl.value = (cur === 999 || cur === 0) ? '' : String(cur);
+    });
+    const commit = () => {
+      const raw = (inputEl.value || '').trim();
+      if (raw === '∞') { setter(999); return; }
+      const n = parseInt(raw, 10);
+      if (isNaN(n)) { setter(getter()); return; }
+      setter(Math.max(minVal, Math.min(998, n)));
+    };
+    inputEl.addEventListener('blur', commit);
+    inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { inputEl.blur(); } });
+  }
+
+  function setAyahRepeat(count) {
+    repeatEngine.ayahRepeatLimit = count;
+    repeatEngine.ayahPlayedTimes = 0;
+    lblAyahRepeat.value = formatRepLabel(count, '1x');
+    ayahRepeatPills.forEach(p => p.classList.toggle('active', parseInt(p.dataset.count, 10) === count));
+    updateRepeatButtonBadge();
+  }
+
+  function setPageRepeat(count) {
+    repeatEngine.pageRepeatLimit = count;
+    repeatEngine.pagePlayedTimes = 0;
+    lblPageRepeat.value = formatRepLabel(count, 'Kapalı');
+    pageRepeatPills.forEach(p => p.classList.toggle('active', parseInt(p.dataset.count, 10) === count));
+    if (count > 0 && repeatEngine.surahRepeatLimit > 0) {
+      repeatEngine.surahRepeatLimit = 0;
+      repeatEngine.surahPlayedTimes = 0;
+      lblSurahListen.value = 'Kapalı';
+      surahListenPills.forEach(p => p.classList.toggle('active', parseInt(p.dataset.count, 10) === 0));
     }
     updateRepeatButtonBadge();
   }
 
-  surahListenPills.forEach(pill => {
-    pill.onclick = () => setSurahListenMode(pill.dataset.mode);
-  });
+  function setSurahRepeat(count) {
+    repeatEngine.surahRepeatLimit = count;
+    repeatEngine.surahPlayedTimes = 0;
+    lblSurahListen.value = formatRepLabel(count, 'Kapalı');
+    surahListenPills.forEach(p => p.classList.toggle('active', parseInt(p.dataset.count, 10) === count));
+    if (count > 0 && repeatEngine.pageRepeatLimit > 0) {
+      repeatEngine.pageRepeatLimit = 0;
+      repeatEngine.pagePlayedTimes = 0;
+      lblPageRepeat.value = 'Kapalı';
+      pageRepeatPills.forEach(p => p.classList.toggle('active', parseInt(p.dataset.count, 10) === 0));
+    }
+    updateRepeatButtonBadge();
+  }
+
+  bindEditableRepeat(lblAyahRepeat, 1, setAyahRepeat, () => repeatEngine.ayahRepeatLimit);
+  bindEditableRepeat(lblPageRepeat, 0, setPageRepeat, () => repeatEngine.pageRepeatLimit);
+  bindEditableRepeat(lblSurahListen, 0, setSurahRepeat, () => repeatEngine.surahRepeatLimit);
+
+  document.getElementById('btnAyahRepMinus').onclick = () => setAyahRepeat(stepValue(repeatEngine.ayahRepeatLimit, -1, 1));
+  document.getElementById('btnAyahRepPlus').onclick = () => setAyahRepeat(stepValue(repeatEngine.ayahRepeatLimit, 1, 1));
+  ayahRepeatPills.forEach(pill => { pill.onclick = () => setAyahRepeat(parseInt(pill.dataset.count, 10)); });
+
+  document.getElementById('btnPageRepMinus').onclick = () => setPageRepeat(stepValue(repeatEngine.pageRepeatLimit, -1, 0));
+  document.getElementById('btnPageRepPlus').onclick = () => setPageRepeat(stepValue(repeatEngine.pageRepeatLimit, 1, 0));
+  pageRepeatPills.forEach(pill => { pill.onclick = () => setPageRepeat(parseInt(pill.dataset.count, 10)); });
+
+  document.getElementById('btnSurahRepMinus').onclick = () => setSurahRepeat(stepValue(repeatEngine.surahRepeatLimit, -1, 0));
+  document.getElementById('btnSurahRepPlus').onclick = () => setSurahRepeat(stepValue(repeatEngine.surahRepeatLimit, 1, 0));
+  surahListenPills.forEach(pill => { pill.onclick = () => setSurahRepeat(parseInt(pill.dataset.count, 10)); });
 
   document.getElementById('btnPlaySurahFromStart').onclick = () => {
     const curAyah = state.ayahs && state.ayahs[state.currentAyahIdx || 0];
     const sNum = curAyah ? curAyah.surah.number : 1;
-    if (repeatEngine.surahListenMode === 'off') setSurahListenMode('once');
-    const sp = SURAH_START_PAGES[sNum];
-    state.currentPage = sp;
+    if (repeatEngine.surahRepeatLimit === 0) setSurahRepeat(1);
     closeAllModals();
-    loadPage(sp, 1, sNum).then(() => { playAyah(state.currentAyahIdx); });
-  };
-
-  const btnPageRepeat = document.getElementById('btnTogglePageRepeat');
-  btnPageRepeat.onclick = () => {
-    repeatEngine.pageRepeatActive = !repeatEngine.pageRepeatActive;
-    btnPageRepeat.classList.toggle('active', repeatEngine.pageRepeatActive);
-    btnPageRepeat.innerText = repeatEngine.pageRepeatActive ? 'Aktif (Döngüde)' : 'Kapalı';
-    if (repeatEngine.pageRepeatActive && repeatEngine.surahListenMode !== 'off') {
-      setSurahListenMode('off');
-    }
-    updateRepeatButtonBadge();
+    loadSurahForListening(sNum).then(ok => { if (ok) playAyah(0); });
   };
 
   const btnRangeRepeat = document.getElementById('btnToggleRangeRepeat');
@@ -1547,7 +1835,7 @@
       selStart.appendChild(new Option(`${ayah.numberInSurah}. Ayet`, idx));
       selEnd.appendChild(new Option(`${ayah.numberInSurah}. Ayet`, idx));
     });
-    selEnd.value = state.ayahs.length - 1;
+    selEnd.value = Math.max(0, state.ayahs.length - 1);
     updateRangeIndices();
   }
 
@@ -1567,12 +1855,21 @@
   function updateRepeatButtonBadge() {
     const btn = document.getElementById('btnOpenRepeatModal');
     let hasActive = false;
-    if (repeatEngine.ayahRepeatLimit > 1) { repeatBadge.innerText = repeatEngine.ayahRepeatLimit === 999 ? '∞' : `${repeatEngine.ayahRepeatLimit}x`; hasActive = true; }
-    else if (repeatEngine.rangeRepeatActive) { repeatBadge.innerText = 'A-B'; hasActive = true; }
-    else if (repeatEngine.surahListenMode === 'once') { repeatBadge.innerText = 'Sure'; hasActive = true; }
-    else if (repeatEngine.surahListenMode === 'loop') { repeatBadge.innerText = 'Sure ∞'; hasActive = true; }
-    else if (repeatEngine.pageRepeatActive) { repeatBadge.innerText = 'Sayfa'; hasActive = true; }
-    repeatBadge.style.display = hasActive ? 'block' : 'none'; btn.classList.toggle('active', hasActive);
+    if (repeatEngine.ayahRepeatLimit > 1) {
+      repeatBadge.innerText = repeatEngine.ayahRepeatLimit === 999 ? '∞' : `${repeatEngine.ayahRepeatLimit}x`;
+      hasActive = true;
+    } else if (repeatEngine.rangeRepeatActive) {
+      repeatBadge.innerText = 'A-B';
+      hasActive = true;
+    } else if (repeatEngine.surahRepeatLimit > 0) {
+      repeatBadge.innerText = repeatEngine.surahRepeatLimit === 999 ? 'Sure ∞' : `Sure ${repeatEngine.surahRepeatLimit}x`;
+      hasActive = true;
+    } else if (repeatEngine.pageRepeatLimit > 0) {
+      repeatBadge.innerText = repeatEngine.pageRepeatLimit === 999 ? 'Sayfa ∞' : `Syf ${repeatEngine.pageRepeatLimit}x`;
+      hasActive = true;
+    }
+    repeatBadge.style.display = hasActive ? 'block' : 'none';
+    btn.classList.toggle('active', hasActive);
   }
 
   // EZBERİM DASHBOARD (SAYFA SAYFA + CÜZ BAZLI PRATİK TAKİP)
@@ -2330,6 +2627,7 @@
   };
 
   function handleOrientation(e) {
+    if (!qiblaScreen.classList.contains('active')) return;
     let heading = e.webkitCompassHeading || (e.alpha !== null ? (360 - e.alpha + 180) % 360 : 0);
     if (state.compassFlipped) heading = (heading + 180) % 360;
     heading = Math.round(heading);
@@ -2358,10 +2656,13 @@
 
   function stopQiblaCompass() {
     if (compassListenerActive) {
-      window.removeEventListener('deviceorientationabsolute', handleOrientation);
-      window.removeEventListener('deviceorientation', handleOrientation);
+      window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
+      window.removeEventListener('deviceorientation', handleOrientation, true);
       compassListenerActive = false;
     }
+    if (navigator.vibrate) navigator.vibrate(0);
+    if (compassDial) compassDial.classList.remove('aligned');
+    if (qiblaBanner) qiblaBanner.classList.remove('aligned');
   }
 
   function updateDailyHadith() {
@@ -2479,6 +2780,7 @@
     { id: 'amber', name: 'Kehribar Mushaf', swatch: 'linear-gradient(135deg,#3a2310,#e8b054)', light: false, vars: { '--bg-deep':'#180f07','--bg-mid':'#3a2310','--bg-outer':'#0c0703','--panel':'#24160a','--panel-soft':'rgba(36,22,10,0.84)','--gold':'#e8b054','--gold-soft':'#f7d694','--ink':'#fbf3e4','--ink-dim':'#cbb696','--line':'rgba(232,176,84,0.3)','--page-bg':'rgba(24,15,7,0.93)' } },
     { id: 'amoled', name: 'Saf Siyah (AMOLED)', swatch: 'linear-gradient(135deg,#000000,#e3b24e)', light: false, vars: { '--bg-deep':'#000000','--bg-mid':'#121212','--bg-outer':'#000000','--panel':'#101010','--panel-soft':'rgba(18,18,18,0.9)','--gold':'#e3b24e','--gold-soft':'#f0cf87','--ink':'#f5f5f5','--ink-dim':'#a3a3a3','--line':'rgba(227,178,78,0.26)','--page-bg':'rgba(8,8,8,0.96)' } },
     { id: 'bordo', name: 'Bordo & Altın', swatch: 'linear-gradient(135deg,#42111d,#e6b85c)', light: false, vars: { '--bg-deep':'#19060b','--bg-mid':'#42111d','--bg-outer':'#0b0204','--panel':'#270a11','--panel-soft':'rgba(39,10,17,0.84)','--gold':'#e6b85c','--gold-soft':'#f5d896','--ink':'#fdf2f4','--ink-dim':'#cfa8b0','--line':'rgba(230,184,92,0.28)','--page-bg':'rgba(25,6,11,0.93)' } },
+    { id: 'white', name: 'Sade Beyaz', swatch: 'linear-gradient(135deg,#ffffff,#e2e8f0)', light: true, vars: { '--bg-deep':'#f8fafc','--bg-mid':'#ffffff','--bg-outer':'#e5e7eb','--panel':'#ffffff','--panel-soft':'rgba(255,255,255,0.96)','--gold':'#0f766e','--gold-soft':'#0f766e','--ink':'#181c20','--ink-dim':'#52606d','--line':'rgba(15,118,110,0.22)','--page-bg':'#ffffff' } },
     { id: 'light', name: 'Aydınlık Gündüz', swatch: 'linear-gradient(135deg,#f4efe6,#9a6b16)', light: true, vars: { '--bg-deep':'#f4efe6','--bg-mid':'#e5dac6','--bg-outer':'#d6c8b0','--panel':'#ffffff','--panel-soft':'rgba(255,255,255,0.9)','--gold':'#9a6b16','--gold-soft':'#7a520b','--ink':'#1e2421','--ink-dim':'#55615c','--line':'rgba(154,107,22,0.32)','--page-bg':'rgba(255,252,245,0.96)' } }
   ];
 
@@ -2666,19 +2968,29 @@
 
       const bodyText = `[${selectedCat}] (${sender})\n${msg}`;
       try {
-        const postUrl = NTFY_URL + '?title=' + encodeURIComponent('Hafizlik Oneri');
-        let ok = false;
+        const getUrl = NTFY_URL + '/publish?title=' + encodeURIComponent('Hafizlik Oneri') + '&message=' + encodeURIComponent(bodyText);
+        let sent = false;
         try {
-          const res = await fetch(postUrl, { method: 'POST', body: bodyText });
-          if (res.ok || res.type === 'opaque') ok = true;
+          const res = await fetch(getUrl, { method: 'GET', cache: 'no-store' });
+          if (res.ok) sent = true;
         } catch (e1) {}
-        if (!ok) {
-          await fetch(postUrl + '&message=' + encodeURIComponent(bodyText), { mode: 'no-cors' });
-          ok = true;
+        if (!sent) {
+          try {
+            const res2 = await fetch(NTFY_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+              body: bodyText
+            });
+            if (res2.ok) sent = true;
+          } catch (e2) {}
+        }
+        if (!sent) {
+          await fetch(getUrl, { method: 'GET', mode: 'no-cors', cache: 'no-store' });
+          sent = true;
         }
         textInput.value = '';
         statusEl.style.color = 'var(--green)';
-        statusEl.innerText = '✅ Öneriniz gizlice iletildi! Teşekkür ederiz.';
+        statusEl.innerText = '✅ Mesajınız iletildi, teşekkürler.';
       } catch (err) {
         statusEl.style.color = 'var(--red)';
         statusEl.innerText = 'Gönderilemedi, internet bağlantınızı kontrol edin.';
@@ -2687,6 +2999,84 @@
         btnSend.innerText = '📩 Öneriyi Gönder';
       }
     };
+  }
+})();
+</script>
+<script>
+(function initSupportAndWhatsNew() {
+  const overlayEl = document.getElementById('overlay');
+  const supportModalEl = document.getElementById('supportModal');
+  const whatsNewModalEl = document.getElementById('whatsNewModal');
+  const btnOpenSupport = document.getElementById('btnOpenSupport');
+  const btnOpenWhatsNew = document.getElementById('btnOpenWhatsNew');
+  const chatBox = document.getElementById('supportChatBox');
+  const inputEl = document.getElementById('inputSupportQuery');
+  const btnSend = document.getElementById('btnSendSupport');
+
+  if (btnOpenSupport && supportModalEl && overlayEl) {
+    btnOpenSupport.onclick = () => {
+      overlayEl.classList.add('active');
+      supportModalEl.classList.add('active');
+    };
+  }
+  if (btnOpenWhatsNew && whatsNewModalEl && overlayEl) {
+    btnOpenWhatsNew.onclick = () => {
+      overlayEl.classList.add('active');
+      whatsNewModalEl.classList.add('active');
+    };
+  }
+
+  const FAQ = [
+    { keys: ['sure', 'sayfa', 'çark', 'cark', 'seç', 'sec', 'git'], ans: 'Kur\'an ekranında üstteki Sure / Ayet / Cüz / Sayfa çubuğuna dokun. Soldaki çarktan sayfa (1–604), sağdaki çarktan sure (1–114) seçebilir veya alttaki kutulara doğrudan sayı yazabilirsin.' },
+    { keys: ['tekrar', 'döngü', 'dongu', '+', '-', 'sayı', 'sayi', 'ezberle', 'dinle'], ans: 'Dinleme çubuğundaki 🔁 düğmesine bas. Ayet, Sayfa ve Sure için − / + tuşlarını kullanabilir ya da ortadaki sayı kutusuna dokunup istediğin sayıyı elle yazabilirsin. Sure Dinleme modu sureyi bölünmeden baştan sona oynatır.' },
+    { keys: ['gizle', 'kör', 'kor', 'bulanık', 'bulanik', 'test'], ans: 'Kur\'an sayfasının sağ üstündeki "👁️ Gizle" düğmesine bas. Ayetlerin ilk 2–3 kelimesi açık kalır, devamı bulanıklaşır. Kontrol etmek istediğin ayete 1 kez dokununca açılır, 2. dokunuşta sesini okur.' },
+    { keys: ['sesli', 'mikrofon', 'bulucu', 'ara', 'bul'], ans: 'Ana menüdeki "Ayet Bulucu" ekranına gir, Arapça Ayet Oku veya Türkçe Kelime Söyle seçip mikrofon butonuna bas. Mikrofon izni verilmediyse telefon ayarlarından izin vermen gerekir.' },
+    { keys: ['konum', 'gps', 'ezan', 'vakit', 'ilçe', 'ilce', 'bulmuyor'], ans: 'Otomatik konum bulmanın çalışması için telefonunun Konum (GPS) özelliğinin açık olması gerekir. İstersen üstteki listelerden il ve ilçeni elle de seçebilirsin.' },
+    { keys: ['kıble', 'kible', 'pusula', 'titri', 'titreşim', 'titresim'], ans: 'Kıble pusulasını telefonunu düz/yatay tutarak kullan. Ters gösterirse "180° Ters Çevir" tuşuna bas. Ekrandan çıktığında titreşim artık otomatik durur.' },
+    { keys: ['tema', 'renk', 'arka plan', 'boyut', 'yazı', 'yazi', 'ayar'], ans: 'Ana menü sağ üstteki ⚙️ düğmesinden 6 farklı tema (Zümrüt, Lacivert, Kehribar, AMOLED Siyah, Bordo, Aydınlık) ve Kur\'an yazı boyutunu seçebilirsin.' },
+    { keys: ['hız', 'hiz', 'yavaş', 'yavas', 'hızlı', 'hizli', 'hoca', 'kari'], ans: 'Kur\'an ekranının altındaki ⚙️ simgesine dokun. En üstte 0.5x – 3.0x okuma hızı çubuğu ve altında Türk / Arap hoca seçimleri yer alır.' },
+    { keys: ['iphone', 'ios', 'apple', 'safari', 'kurul'], ans: 'iPhone\'da Safari üzerinden abdulyyy.github.io/hafizlik-ios/ adresini açıp Paylaş → Ana Ekrana Ekle dediğinde tam ekran uygulama olarak kurulur.' },
+    { keys: ['öneri', 'oneri', 'fikir', 'hata', 'mesaj', 'ilet'], ans: 'Ana menüdeki "Öneri & Fikir Gönder" kartından yeni özellik veya hata bildirimini doğrudan iletebilirsin.' },
+    { keys: ['ezber', 'cüz', 'cuz', 'ilerleme', 'sayfa takip'], ans: 'Ezberim ekranında önce aşağıdaki 30 cüzden birini seç, sonra yukarıda açılan sayfalara dokunarak Çalışılıyor/Ezberlendi işaretle. "Hızlı Sayfa Aralığı" kutusuna örn. 1–50 yazıp tek dokunuşla da işaretleyebilirsin.' },
+    { keys: ['sınav', 'sinav', 'müftü', 'muftu', 'gün', 'gun'], ans: 'Ana menünün en üstündeki sayaç çubuğu Hafızlık Sınavı geri sayımını gösterir; üzerine dokunduğunda Müftülük Sınavı sayacına geçer.' }
+  ];
+
+  function addMsg(text, who) {
+    if (!chatBox) return;
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + who;
+    div.innerText = text;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function answerQuestion(q) {
+    const clean = (q || '').trim();
+    if (!clean) return;
+    addMsg(clean, 'user');
+    const lower = clean.toLocaleLowerCase('tr');
+    let best = null, bestScore = 0;
+    for (const item of FAQ) {
+      let sc = 0;
+      for (const k of item.keys) {
+        if (lower.includes(k)) sc += k.length;
+      }
+      if (sc > bestScore) { bestScore = sc; best = item; }
+    }
+    const reply = best
+      ? best.ans
+      : 'Bu konuda tam eşleşme bulamadım. İstersen ana menüdeki "Öneri & Fikir Gönder" bölümünden sorunu yazabilir veya yukarıdaki hazır başlıklardan birine dokunabilirsin.';
+    setTimeout(() => addMsg(reply, 'bot'), 180);
+  }
+
+  document.querySelectorAll('#supportChips .support-chip').forEach(ch => {
+    ch.onclick = () => answerQuestion(ch.dataset.q);
+  });
+  if (btnSend && inputEl) {
+    btnSend.onclick = () => { answerQuestion(inputEl.value); inputEl.value = ''; };
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { answerQuestion(inputEl.value); inputEl.value = ''; }
+    });
   }
 })();
 </script>
