@@ -30,7 +30,30 @@
   .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;z-index:1;opacity:0;transition:opacity .25s ease;overflow-y:auto;}
   .screen.active{display:flex;z-index:10;opacity:1;}
 
-  /* MENÜ */
+  #homeScreen::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.13;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e3b24e' stroke-width='0.9'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Cpath d='M32 0L32 8M32 56L32 64M0 32L8 32M56 32L64 32'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:64px 64px;
+  }
+  #homeScreen > *{position:relative;z-index:1;}
+  .app-container.light-theme #homeScreen::before{opacity:0.08;filter:brightness(0.45);}
+  .prayer-prog-wrap{width:100%;margin-top:10px;}
+  .prayer-prog-bar{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;}
+  .prayer-prog-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--gold));transition:width 0.6s ease;}
+  .prayer-prog-meta{display:flex;justify-content:space-between;font-size:9px;color:var(--ink-dim);margin-top:4px;}
+  .prayer-notif-card{
+    width:100%;background:var(--panel-soft);border:1px solid var(--line);
+    border-radius:14px;padding:11px 12px;margin-top:10px;display:flex;flex-direction:column;gap:8px;
+  }
+  .prayer-notif-head{font-size:11px;font-weight:bold;color:var(--gold-soft);display:flex;justify-content:space-between;align-items:center;}
+  .prayer-notif-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--ink);}
+  .prayer-notif-sub{font-size:9.5px;color:var(--ink-dim);}
+  .prayer-test-btn{
+    width:100%;padding:8px;border-radius:10px;border:1px solid var(--gold);
+    background:rgba(227,178,78,0.14);color:var(--gold-soft);font-size:11.5px;font-weight:bold;cursor:pointer;
+  }
+  .prayer-test-btn:active{transform:scale(0.98);background:var(--gold);color:#031412;}
+    /* MENÜ */
   .header-area{display:flex;flex-direction:column;align-items:center;margin-top:1.5vh;margin-bottom:1.5vh;}
   .logo-wrapper{width:66px;height:66px;margin-bottom:6px;animation:logoGlow 3s ease-in-out infinite alternate;}
   @keyframes logoGlow{0%{filter:drop-shadow(0 0 6px rgba(227,178,78,0.3));}100%{filter:drop-shadow(0 0 15px rgba(227,178,78,0.6));}}
@@ -779,6 +802,13 @@
         <div class="next-prayer-name" id="lblNextPrayerName">Vakit Hesaplanıyor...</div>
         <div class="countdown-timer" id="lblCountdown">--:--:--</div>
         <div style="font-size:9.5px;color:var(--gold-soft);margin-top:6px;" id="lblPrayerDate">Diyanet Resmi Takvimi</div>
+        <div class="prayer-prog-wrap">
+          <div class="prayer-prog-bar"><div class="prayer-prog-fill" id="prayerProgressFill"></div></div>
+          <div class="prayer-prog-meta">
+            <span id="lblPrevPrayerName">Önceki: --</span>
+            <span id="lblPrayerPercent">%0</span>
+          </div>
+        </div>
       </div>
 
       <div class="prayers-list" id="prayersList">
@@ -788,6 +818,29 @@
         <div class="prayer-row" data-prayer="Asr"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">🌤️</span><span class="prayer-name">İkindi</span></div><div class="prayer-time" id="timeIkindi">--:--</div></div>
         <div class="prayer-row" data-prayer="Maghrib"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">🌇</span><span class="prayer-name">Akşam</span></div><div class="prayer-time" id="timeAksam">--:--</div></div>
         <div class="prayer-row" data-prayer="Isha"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">🌙</span><span class="prayer-name">Yatsı</span></div><div class="prayer-time" id="timeYatsi">--:--</div></div>
+      </div>
+
+      <div class="prayer-notif-card">
+        <div class="prayer-notif-head">
+          <span>🔔 Ezan Vakti Bildirimleri</span>
+          <span style="font-size:9px;color:var(--green);">Hicaz Ses</span>
+        </div>
+        <div class="prayer-notif-row">
+          <div>
+            <div>Vakit Girdiğinde Bildir</div>
+            <div class="prayer-notif-sub">Namaz vakti girince özel sesle uyarır</div>
+          </div>
+          <button class="calib-btn" id="btnTogglePrayerAtTime">Kapalı</button>
+        </div>
+        <div class="prayer-notif-row">
+          <div>
+            <div>15 Dakika Önce Uyar</div>
+            <div class="prayer-notif-sub">Hazırlanman için önceden hatırlatır</div>
+          </div>
+          <button class="calib-btn" id="btnTogglePrayerBefore15">Kapalı</button>
+        </div>
+        <button class="prayer-test-btn" id="btnTestPrayerNotif">🔔 Test Bildirimi &amp; Sesi Dene</button>
+        <div id="lblPrayerNotifStatus" style="font-size:10px;color:var(--ink-dim);text-align:center;min-height:13px;"></div>
       </div>
     </div>
   </div>
@@ -2652,6 +2705,7 @@
     document.getElementById('timeYatsi').innerText = t.Isha;
     document.getElementById('lblPrayerDate').innerText = `${data.date.hijri.day} ${data.date.hijri.month.en} Hicri · ${data.date.gregorian.day} ${data.date.gregorian.month.en}`;
     updateCountdown(t.Fajr);
+    if (typeof syncPrayerAlarms === 'function') syncPrayerAlarms();
   }
 
   let countdownInterval = null;
@@ -2667,7 +2721,22 @@
         const val = order[i].k === 'Fajr' ? imsakTime : state.prayerTimings[order[i].k];
         const [h, m] = val.split(':').map(Number);
         const d = new Date(); d.setHours(h, m, 0, 0);
-        if (now < d) { nextP = order[i]; nextT = d; activeIdx = (i - 1 + order.length) % order.length; break; }
+        if (now < d) {
+          nextP = order[i]; nextT = d; activeIdx = (i - 1 + order.length) % order.length;
+          const prevVal = order[activeIdx].k === 'Fajr' ? imsakTime : state.prayerTimings[order[activeIdx].k];
+          const [ph, pm] = prevVal.split(':').map(Number);
+          const prevD = new Date(); prevD.setHours(ph, pm, 0, 0);
+          if (prevD > nextT) prevD.setDate(prevD.getDate() - 1);
+          const totalMs = Math.max(1, nextT - prevD);
+          const pct = Math.max(0, Math.min(100, Math.round(((now - prevD) / totalMs) * 100)));
+          const pf = document.getElementById('prayerProgressFill');
+          const pp = document.getElementById('lblPrevPrayerName');
+          const pc = document.getElementById('lblPrayerPercent');
+          if (pf) pf.style.width = pct + '%';
+          if (pp) pp.innerText = 'Önceki: ' + order[activeIdx].name;
+          if (pc) pc.innerText = '%' + pct;
+          break;
+        }
       }
       if (!nextP) {
         nextP = order[0]; const [h, m] = imsakTime.split(':').map(Number);
@@ -3175,6 +3244,100 @@
       if (e.key === 'Enter') { answerQuestion(inputEl.value); inputEl.value = ''; }
     });
   }
+})();
+</script>
+<script>
+(function initPrayerNotifications() {
+  const btnAt = document.getElementById('btnTogglePrayerAtTime');
+  const btnBefore = document.getElementById('btnTogglePrayerBefore15');
+  const btnTest = document.getElementById('btnTestPrayerNotif');
+  const statusEl = document.getElementById('lblPrayerNotifStatus');
+
+  let atTime = localStorage.getItem('hafizlik_notif_attime') === 'true';
+  let before15 = localStorage.getItem('hafizlik_notif_before15') === 'true';
+
+  function updateNotifUI() {
+    if (btnAt) {
+      btnAt.classList.toggle('active', atTime);
+      btnAt.innerText = atTime ? 'Açık' : 'Kapalı';
+    }
+    if (btnBefore) {
+      btnBefore.classList.toggle('active', before15);
+      btnBefore.innerText = before15 ? 'Açık' : 'Kapalı';
+    }
+  }
+
+  window.syncPrayerAlarms = function() {
+    if (!state.prayerTimings) return;
+    if (window.AndroidBridge && typeof window.AndroidBridge.schedulePrayerAlarms === 'function') {
+      const ok = window.AndroidBridge.schedulePrayerAlarms(JSON.stringify(state.prayerTimings), atTime, before15);
+      if (statusEl) {
+        statusEl.style.color = ok ? 'var(--green)' : 'var(--ink-dim)';
+        statusEl.innerText = (atTime || before15)
+          ? (ok ? '✅ Bildirimler telefonunuza kuruldu.' : 'Bildirim kurulamadı, izinleri kontrol edin.')
+          : 'Bildirimler kapalı.';
+      }
+    }
+  };
+
+  function playHijazPreview() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [293.66, 311.13, 369.99, 392.00, 440.00];
+      notes.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        const t0 = ctx.currentTime + idx * 0.44;
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.linearRampToValueAtTime(0.16, t0 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.72);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.75);
+      });
+    } catch (e) {}
+  }
+
+  if (btnAt) {
+    btnAt.onclick = () => {
+      atTime = !atTime;
+      localStorage.setItem('hafizlik_notif_attime', String(atTime));
+      updateNotifUI();
+      window.syncPrayerAlarms();
+    };
+  }
+  if (btnBefore) {
+    btnBefore.onclick = () => {
+      before15 = !before15;
+      localStorage.setItem('hafizlik_notif_before15', String(before15));
+      updateNotifUI();
+      window.syncPrayerAlarms();
+    };
+  }
+  if (btnTest) {
+    btnTest.onclick = () => {
+      if (window.AndroidBridge && typeof window.AndroidBridge.sendTestNotification === 'function') {
+        window.AndroidBridge.sendTestNotification();
+        if (statusEl) {
+          statusEl.style.color = 'var(--green)';
+          statusEl.innerText = '🔔 Test bildirimi gönderildi.';
+        }
+      } else {
+        playHijazPreview();
+        if (statusEl) {
+          statusEl.style.color = 'var(--gold-soft)';
+          statusEl.innerText = '🎵 İslami bildirim sesi önizlendi (gerçek bildirimler Android APK\'da çalışır).';
+        }
+      }
+    };
+  }
+
+  updateNotifUI();
 })();
 </script>
 </body>
