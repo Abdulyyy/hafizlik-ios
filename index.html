@@ -1154,13 +1154,12 @@
 
   const RECITERS = {
     'ishak_danis': { id: 'ishak_danis', name: 'İshak Danış', cat: 'tr', badge: 'DİYANET / TÜRKİYE KIRAATİ', getUrl: (s, a) => `${CLOUDFLARE_URL}${String(s).padStart(3,'0')}_${String(a).padStart(3,'0')}.mp3` },
-    'davut_kaya': { id: 'davut_kaya', name: 'Davut Kaya', cat: 'tr', badge: 'DİYANET RADYO / HACI BAYRAM', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
-    'abdullah_altun': { id: 'abdullah_altun', name: 'Hafız Abdullah Altun', cat: 'tr', badge: 'İSTANBUL EKOLÜ / TERTİL', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
-    'tayyar_altikulac': { id: 'tayyar_altikulac', name: 'Dr. Tayyar Altıkulaç', cat: 'tr', badge: 'ESKİ DİYANET İŞLERİ BAŞKANI', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'islam_sobhi': { id: 'islam_sobhi', name: 'İslam Subhi', cat: 'ar', isFullSurah: true, badge: 'MISIR / TAM SURE · HUŞÛ', getUrl: (s, a) => `https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/${String(s).padStart(3,'0')}.mp3` },
+    'luhaidan': { id: 'luhaidan', name: 'Muhammad Al-Luhaidan', cat: 'ar', isFullSurah: true, badge: 'RİYAD / TAM SURE · HUŞÛ', getUrl: (s, a) => `https://server8.mp3quran.net/lhdan/${String(s).padStart(3,'0')}.mp3` },
+    'sudais': { id: 'sudais', name: 'Abdurrahman Es-Sudeys', cat: 'ar', badge: 'MESCİD-İ HARAM / KÂBE İMAMI', getUrl: (s, a) => `https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
+    'hudhaify': { id: 'hudhaify', name: 'Ali El-Huzeyfi', cat: 'ar', badge: 'MESCİD-İ NEBEVİ / MEDİNE', getUrl: (s, a) => `https://everyayah.com/data/Hudhaify_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'yasser_dossari': { id: 'yasser_dossari', name: 'Yasser Al-Dosari', cat: 'ar', badge: 'MESCİD-İ HARAM / KÂBE İMAMI', getUrl: (s, a) => `https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'maher_muaiqly': { id: 'maher_muaiqly', name: 'Maher Al-Muaiqly', cat: 'ar', badge: 'MESCİD-İ HARAM / KÂBE İMAMI', getUrl: (s, a) => `https://everyayah.com/data/MaherAlMuaiqly128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
-    'luhaidan': { id: 'luhaidan', name: 'Muhammad Al-Luhaidan', cat: 'ar', badge: 'RİYAD / HUŞÛ & TİLAVET', getUrl: (s, a) => `https://everyayah.com/data/Al-Luhaidan_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'al_husary': { id: 'al_husary', name: 'Mahmoud Khalil Al-Husary', cat: 'ar', badge: 'MISIR / TECVİD & TALİM', getUrl: (s, a) => `https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'mishary': { id: 'mishary', name: 'Mishary Rashid Alafasy', cat: 'ar', badge: 'KUVEYT / SERİ MUKABELE', getUrl: (s, a) => `https://everyayah.com/data/Alafasy_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
     'minshawy': { id: 'minshawy', name: 'Muhammed Sıddık El-Minşavi', cat: 'ar', badge: 'MISIR / HUŞU & TERTİL', getUrl: (s, a) => `https://everyayah.com/data/Minshawy_Murattal_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3` },
@@ -1441,7 +1440,7 @@
       }
     }).catch(() => {
       audioStatus.innerText = reciterObj.isFullSurah
-        ? "Bu sure İslam Subhi arşivinde yok veya bağlantı hatası."
+        ? `Bu sure ${reciterObj.name} arşivinde yok veya bağlantı hatası.`
         : "Yüklenemedi, tekrar dokunun.";
     });
   }
